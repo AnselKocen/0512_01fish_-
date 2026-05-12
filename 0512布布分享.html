@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe 运营 — 布布</title>
+<style>
+  :root {
+    --bg-cream: #f4ecd8;
+    --bg-warm: #faf6ec;
+    --green-deep: #2d4a35;
+    --green-mid: #4a7858;
+    --green-soft: #9bbf9f;
+    --green-pale: #d8e7d4;
+    --coral: #e98074;
+    --coral-soft: #f5b5ad;
+    --coral-pale: #fce4e0;
+    --mustard: #e8b04a;
+    --ink: #1c2920;
+    --ink-soft: #5a6b5e;
+    --paper: #fffdf6;
+    --shadow: rgba(28, 41, 32, 0.08);
+    --shadow-strong: rgba(28, 41, 32, 0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg-cream);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  .deck { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    padding: 5vh 6vw;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .slide.active { display: flex; }
+
+  /* slide variants */
+  .slide.green { background: var(--green-deep); color: var(--paper); }
+  .slide.coral-bg { background: var(--coral); color: var(--paper); }
+  .slide.cream { background: var(--bg-cream); }
+  .slide.warm { background: var(--bg-warm); }
+  .slide.mustard-bg { background: var(--mustard); color: var(--ink); }
+
+  /* === TYPOGRAPHY HIERARCHY === */
+  .display-1 { font-size: clamp(4rem, 11vw, 10rem); line-height: 0.95; font-weight: 900; letter-spacing: -0.03em; }
+  .display-2 { font-size: clamp(3rem, 8vw, 7rem); line-height: 1; font-weight: 900; letter-spacing: -0.025em; }
+  .display-3 { font-size: clamp(2.4rem, 6vw, 5rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
+  .h1 { font-size: clamp(2rem, 4.2vw, 3.6rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.01em; }
+  .h2 { font-size: clamp(1.5rem, 3vw, 2.6rem); line-height: 1.25; font-weight: 700; }
+  .lede { font-size: clamp(1.2rem, 1.9vw, 1.8rem); line-height: 1.5; font-weight: 500; }
+  .body { font-size: clamp(1rem, 1.4vw, 1.4rem); line-height: 1.55; }
+  .small { font-size: clamp(0.85rem, 1.1vw, 1.1rem); line-height: 1.5; color: var(--ink-soft); }
+  .eyebrow { font-size: clamp(0.85rem, 1.1vw, 1.1rem); letter-spacing: 0.3em; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; }
+
+  .green .eyebrow, .green .small { color: var(--green-soft); }
+  .coral-bg .eyebrow, .coral-bg .small { color: #fff1ee; opacity: 0.95; }
+  .mustard-bg .eyebrow, .mustard-bg .small { color: rgba(28,41,32,0.7); }
+
+  /* === HIGHLIGHTS === */
+  .hl-coral { background: var(--coral); color: var(--paper); padding: 0 0.25em; border-radius: 6px; }
+  .hl-green { background: var(--green-mid); color: var(--paper); padding: 0 0.25em; border-radius: 6px; }
+  .hl-mustard { background: var(--mustard); color: var(--ink); padding: 0 0.25em; border-radius: 6px; }
+  .hl-paper { background: var(--paper); color: var(--coral); padding: 0 0.25em; border-radius: 6px; }
+  .underline-mark { background: linear-gradient(180deg, transparent 60%, var(--coral-soft) 60%, var(--coral-soft) 92%, transparent 92%); padding: 0 0.1em; }
+  .underline-green { background: linear-gradient(180deg, transparent 60%, var(--green-soft) 60%, var(--green-soft) 92%, transparent 92%); padding: 0 0.1em; }
+  .accent-coral { color: var(--coral); }
+  .accent-green { color: var(--green-mid); }
+  .accent-mustard { color: var(--mustard); }
+
+  /* === STICKERS === */
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    background: var(--paper);
+    color: var(--green-deep);
+    border: 2.5px solid var(--green-deep);
+    border-radius: 999px;
+    padding: 0.4em 1.1em;
+    font-weight: 700;
+    font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+    box-shadow: 3px 3px 0 var(--green-deep);
+    transform: rotate(-2deg);
+    white-space: nowrap;
+  }
+  .sticker.coral { background: var(--coral); color: var(--paper); }
+  .sticker.green { background: var(--green-mid); color: var(--paper); }
+  .sticker.mustard { background: var(--mustard); color: var(--ink); }
+  .sticker.r2 { transform: rotate(2deg); }
+  .sticker.r-4 { transform: rotate(-4deg); }
+  .sticker.r4 { transform: rotate(4deg); }
+
+  /* === CARDS === */
+  .card {
+    background: var(--paper);
+    border-radius: 22px;
+    padding: 1.6rem 2rem;
+    border: 2.5px solid var(--green-deep);
+    box-shadow: 5px 5px 0 var(--green-deep);
+  }
+  .card-soft {
+    background: var(--paper);
+    border-radius: 22px;
+    padding: 1.4rem 1.8rem;
+    box-shadow: 0 6px 18px var(--shadow);
+  }
+  .card-translucent {
+    background: rgba(255, 253, 246, 0.1);
+    border: 2.5px solid var(--coral);
+    border-radius: 22px;
+    padding: 1.4rem 1.8rem;
+  }
+
+  /* === LAYOUT === */
+  .stack { display: flex; flex-direction: column; gap: 1rem; }
+  .stack-sm { display: flex; flex-direction: column; gap: 0.6rem; }
+  .stack-lg { display: flex; flex-direction: column; gap: 1.8rem; }
+  .row { display: flex; flex-direction: row; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; align-items: center; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.4vw; }
+  .center-x { text-align: center; }
+  .grow { flex-grow: 1; }
+  .full-h { height: 100%; }
+  .content { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+
+  /* === FLOW (arrow chain) === */
+  .flow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+  }
+  .flow-step {
+    background: var(--paper);
+    border: 2.5px solid var(--green-deep);
+    border-radius: 16px;
+    padding: 0.8rem 1.3rem;
+    font-weight: 800;
+    font-size: clamp(1rem, 1.6vw, 1.5rem);
+    box-shadow: 3px 3px 0 var(--green-deep);
+    transform: rotate(-1deg);
+  }
+  .flow-step:nth-child(even) { transform: rotate(1deg); }
+  .flow-step.coral { background: var(--coral); color: var(--paper); }
+  .flow-step.mustard { background: var(--mustard); }
+  .flow-arrow {
+    color: var(--green-deep);
+    font-size: 2rem;
+    font-weight: 900;
+  }
+  .green .flow-step { background: var(--paper); color: var(--green-deep); box-shadow: 3px 3px 0 var(--coral); }
+  .green .flow-step.coral { background: var(--coral); color: var(--paper); box-shadow: 3px 3px 0 var(--green-soft); }
+  .green .flow-arrow { color: var(--green-soft); }
+
+  /* === DIALOGUE === */
+  .bubble {
+    background: var(--paper);
+    border: 2.5px solid var(--green-deep);
+    border-radius: 22px;
+    padding: 0.8rem 1.2rem;
+    max-width: 78%;
+    font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+    line-height: 1.45;
+    box-shadow: 3px 3px 0 var(--green-deep);
+  }
+  .bubble.left { align-self: flex-start; transform: rotate(-0.5deg); }
+  .bubble.right {
+    align-self: flex-end;
+    background: var(--green-mid);
+    color: var(--paper);
+    transform: rotate(0.5deg);
+  }
+  .bubble.right.bold {
+    background: var(--coral);
+    box-shadow: 3px 3px 0 var(--green-deep);
+  }
+  .bubble-stack { display: flex; flex-direction: column; gap: 0.7rem; }
+
+  /* === TIMELINE COLS === */
+  .timeline-col {
+    background: var(--paper);
+    border: 2.5px solid var(--green-deep);
+    border-radius: 20px;
+    padding: 1.2rem 1.3rem;
+    box-shadow: 4px 4px 0 var(--green-deep);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .timeline-col:nth-child(1) { transform: rotate(-0.5deg); }
+  .timeline-col:nth-child(2) { transform: rotate(0.5deg); }
+  .timeline-col:nth-child(3) { transform: rotate(-0.5deg); }
+  .timeline-col h4 {
+    font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+    font-weight: 800;
+    color: var(--coral);
+    margin-bottom: 0.2rem;
+  }
+  .timeline-col ul { list-style: none; padding: 0; }
+  .timeline-col li {
+    font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+    line-height: 1.5;
+    padding: 0.3rem 0 0.3rem 1rem;
+    position: relative;
+  }
+  .timeline-col li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--green-mid);
+    font-weight: 900;
+  }
+
+  /* === BIG NUMBER === */
+  .big-num {
+    font-size: clamp(5rem, 13vw, 11rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .multiplier {
+    display: inline-block;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 900;
+    color: var(--coral);
+    transform: rotate(-8deg);
+  }
+
+  /* === IMAGES === */
+  .game-img {
+    border-radius: 16px;
+    border: 3px solid var(--green-deep);
+    box-shadow: 5px 5px 0 var(--green-deep);
+    background: var(--paper);
+  }
+  .image-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.4rem;
+  }
+  .image-grid-3 img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 3px solid var(--green-deep);
+    box-shadow: 5px 5px 0 var(--green-deep);
+  }
+  .image-grid-3 .img-wrap:nth-child(1) { transform: rotate(-2deg); }
+  .image-grid-3 .img-wrap:nth-child(2) { transform: rotate(1deg); }
+  .image-grid-3 .img-wrap:nth-child(3) { transform: rotate(-1deg); }
+  .img-wrap { position: relative; }
+  .img-wrap .tag {
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    background: var(--coral);
+    color: var(--paper);
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: 2px 2px 0 var(--green-deep);
+    white-space: nowrap;
+    border: 2px solid var(--green-deep);
+  }
+  .data-img {
+    border-radius: 12px;
+    border: 2.5px solid var(--green-deep);
+    box-shadow: 4px 4px 0 var(--green-deep);
+    background: var(--paper);
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  /* === DATA CARDS === */
+  .data-card {
+    background: var(--paper);
+    border: 3px solid var(--green-deep);
+    border-radius: 22px;
+    padding: 1.4rem 1.6rem;
+    box-shadow: 5px 5px 0 var(--green-deep);
+    text-align: center;
+  }
+  .data-card.r-1 { transform: rotate(-1.5deg); }
+  .data-card.r1 { transform: rotate(1.5deg); }
+  .data-card .label {
+    color: var(--ink-soft);
+    font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+    letter-spacing: 0.2em;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .data-card .num {
+    font-size: clamp(2.4rem, 5.2vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 0.6rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* === MASCOT === */
+  .bubu {
+    background: var(--mustard);
+    border-radius: 50%;
+    border: 3.5px solid var(--green-deep);
+    box-shadow: 5px 5px 0 var(--green-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: var(--green-deep);
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .bubu .face {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+  .bubu .eye {
+    position: absolute;
+    width: 14%;
+    height: 14%;
+    background: var(--green-deep);
+    border-radius: 50%;
+    top: 38%;
+  }
+  .bubu .eye.l { left: 26%; }
+  .bubu .eye.r { right: 26%; }
+  .bubu .mouth {
+    position: absolute;
+    width: 28%;
+    height: 14%;
+    border: 3px solid var(--green-deep);
+    border-top: 0;
+    border-radius: 0 0 50px 50px;
+    top: 56%;
+    left: 36%;
+  }
+  .bubu .cheek {
+    position: absolute;
+    width: 12%;
+    height: 8%;
+    background: var(--coral);
+    border-radius: 50%;
+    top: 56%;
+    opacity: 0.6;
+  }
+  .bubu .cheek.l { left: 12%; }
+  .bubu .cheek.r { right: 12%; }
+  .bubu.sm { width: 70px; height: 70px; }
+  .bubu.md { width: 110px; height: 110px; }
+  .bubu.lg { width: 160px; height: 160px; }
+  .bubu.xl { width: clamp(160px, 18vw, 240px); height: clamp(160px, 18vw, 240px); }
+
+  /* === HORROR EYE DECO === */
+  .horror-eye {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    background: var(--paper);
+    border: 2.5px solid var(--green-deep);
+    border-radius: 50%;
+    position: relative;
+    vertical-align: middle;
+  }
+  .horror-eye::after {
+    content: "";
+    position: absolute;
+    width: 38%;
+    height: 38%;
+    background: var(--coral);
+    border-radius: 50%;
+    top: 31%;
+    left: 31%;
+  }
+
+  /* === DECORATION SVGs === */
+  .deco {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    z-index: 0;
+    pointer-events: none;
+    filter: blur(0.5px);
+  }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+    50% { transform: translateY(-8px) rotate(var(--rot, 0deg)); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes pop {
+    0% { opacity: 0; transform: scale(0.85); }
+    60% { transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .slide.active .anim-up { animation: fadeUp 0.6s ease-out both; }
+  .slide.active .anim-in { animation: fadeIn 0.7s ease-out both; }
+  .slide.active .anim-pop { animation: pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+  .slide.active .d1 { animation-delay: 0.05s; }
+  .slide.active .d2 { animation-delay: 0.18s; }
+  .slide.active .d3 { animation-delay: 0.32s; }
+  .slide.active .d4 { animation-delay: 0.46s; }
+  .slide.active .d5 { animation-delay: 0.6s; }
+  .slide.active .d6 { animation-delay: 0.74s; }
+  .slide.active .d7 { animation-delay: 0.88s; }
+  .slide.active .d8 { animation-delay: 1.02s; }
+
+  .floaty { animation: float 4s ease-in-out infinite; }
+  .floaty-slow { animation: float 6s ease-in-out infinite; }
+  .wiggle { animation: wiggle 3s ease-in-out infinite; }
+  .pulsy { animation: pulse 2.5s ease-in-out infinite; }
+  .spinny { animation: spin-slow 18s linear infinite; }
+
+  /* === NAV / PROGRESS === */
+  .nav-btn {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border: none; border-radius: 50%;
+    background: rgba(28, 41, 32, 0.18);
+    color: var(--paper); cursor: pointer;
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; opacity: 0; transition: opacity 0.2s, background 0.2s;
+  }
+  .deck:hover .nav-btn { opacity: 0.5; }
+  .nav-btn:hover { background: var(--green-deep); opacity: 1; }
+  .nav-prev { left: 1vw; } .nav-next { right: 1vw; }
+
+  .progress {
+    position: fixed; bottom: 0; left: 0;
+    height: 4px;
+    background: var(--coral);
+    width: 0%;
+    transition: width 0.3s ease;
+    z-index: 99;
+  }
+  .slide-num {
+    position: absolute;
+    bottom: 1.6vh; right: 2.4vw;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    opacity: 0.55;
+    font-variant-numeric: tabular-nums;
+    z-index: 50;
+    letter-spacing: 0.1em;
+  }
+  .green .slide-num, .coral-bg .slide-num { color: rgba(255,253,246,0.55); }
+  .slide-tag {
+    position: absolute;
+    bottom: 1.6vh; left: 2.4vw;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    opacity: 0.45;
+    letter-spacing: 0.18em;
+    z-index: 50;
+  }
+  .green .slide-tag, .coral-bg .slide-tag { color: rgba(255,253,246,0.55); }
+
+  .hint {
+    position: fixed;
+    bottom: 0.5rem; right: 1rem;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    opacity: 0.35;
+    z-index: 50;
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ============================================================
+     SLIDE 1 ── 封面
+============================================================ -->
+<section class="slide cream active">
+  <div class="blob" style="width:420px;height:420px;background:var(--coral-soft);top:-150px;right:-120px;opacity:.4;"></div>
+  <div class="blob" style="width:300px;height:300px;background:var(--green-soft);bottom:-80px;left:-80px;opacity:.35;"></div>
+  <svg class="deco floaty" style="top:8%; right:10%; width:80px;" viewBox="0 0 100 100" fill="none">
+    <path d="M50 10 L58 42 L92 50 L58 58 L50 90 L42 58 L8 50 L42 42 Z" fill="#e98074"/>
+  </svg>
+  <svg class="deco floaty-slow" style="top:18%; left:6%; width:54px;" viewBox="0 0 100 100" fill="none">
+    <circle cx="50" cy="50" r="8" fill="#4a7858"/>
+    <circle cx="22" cy="50" r="5" fill="#4a7858"/>
+    <circle cx="78" cy="50" r="5" fill="#4a7858"/>
+  </svg>
+  <svg class="deco" style="bottom:18%; right:8%; width:70px; opacity:.7;" viewBox="0 0 100 100" fill="none" stroke="#2d4a35" stroke-width="3" stroke-linecap="round">
+    <path d="M10 50 Q30 20 50 50 T90 50" />
+  </svg>
+
+  <div class="content" style="justify-content:space-between;">
+    <div class="row anim-up d1" style="gap:.6rem;">
+      <span class="sticker coral">📣 外部分享</span>
+      <span class="sticker">2026.05</span>
+    </div>
+
+    <div class="stack anim-up d2">
+      <div class="eyebrow">VIBE 运营</div>
+      <h1 class="display-1">AI 恐怖故事活动的<br><span class="underline-mark">「上线 · 挨打 · 再改」</span></h1>
+      <div class="h2 accent-green" style="margin-top:0.6rem;">— 一份不端着的运营日记 —</div>
+      <p class="lede" style="color:var(--ink-soft); margin-top:0.4rem;">一个不端着的运营 case · 专治 "想了一周没动手"</p>
+    </div>
+
+    <div class="row anim-up d3" style="gap:1.4rem; align-items:center;">
+      <div class="bubu xl floaty"><div class="face"><div class="cheek l"></div><div class="cheek r"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div></div>
+      <div class="stack-sm">
+        <div class="display-3">布布</div>
+        <div class="lede" style="color:var(--ink-soft);">pdf2app · 新手运营</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">开场</div>
+  <div class="slide-num">01 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 2 ── 我是布布 + thesis
+============================================================ -->
+<section class="slide warm">
+  <svg class="deco" style="top:8%; right:6%; width:90px;" viewBox="0 0 100 100" fill="none" stroke="#e98074" stroke-width="3.5" stroke-linecap="round">
+    <path d="M20 50 Q40 20 60 50 T90 50" />
+    <path d="M20 70 Q40 40 60 70 T90 70" opacity="0.5" />
+  </svg>
+  <svg class="deco floaty-slow" style="bottom:10%; right:14%; width:60px;" viewBox="0 0 100 100">
+    <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="#e8b04a"/>
+  </svg>
+
+  <div class="content" style="max-width: 1300px; margin: 0 auto; gap: 1.6rem;">
+    <div class="row anim-up d1" style="gap: 1.6rem;">
+      <div class="bubu lg floaty"><div class="face"><div class="cheek l"></div><div class="cheek r"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div></div>
+      <div class="stack-sm">
+        <span class="eyebrow">HI, 我是</span>
+        <div class="display-1">布布</div>
+        <div class="lede" style="color:var(--ink-soft);">pdf2app · 新手运营</div>
+      </div>
+    </div>
+
+    <div class="card anim-up d2" style="max-width: 1200px;">
+      <p class="lede" style="margin-bottom: 0.8rem;">我本想给自己包装个"高级运营方法论"——</p>
+      <p class="h1">但我现在干活的状态<br><span class="hl-coral">一点都不高级</span>，反而 <span class="hl-green">非常粗糙</span>。</p>
+    </div>
+
+    <div class="row anim-up d3" style="gap:1.2rem;">
+      <span class="sticker green floaty">放下顾虑</span>
+      <span class="sticker coral r2 floaty-slow">先上再说</span>
+      <span class="lede" style="color:var(--ink-soft);">— 这是我希望大家从今天带走的第一句话</span>
+    </div>
+  </div>
+  <div class="slide-tag">HI</div>
+  <div class="slide-num">02 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 3 ── vibe 公式
+============================================================ -->
+<section class="slide green">
+  <svg class="deco floaty" style="top:6%; left:5%; width:90px; --rot: -10deg;" viewBox="0 0 100 100">
+    <path d="M50 10 L58 42 L92 50 L58 58 L50 90 L42 58 L8 50 L42 42 Z" fill="#e98074"/>
+  </svg>
+  <svg class="deco floaty-slow" style="top:12%; right:8%; width:64px;" viewBox="0 0 100 100">
+    <path d="M50 5 L62 38 L96 42 L70 64 L78 96 L50 78 L22 96 L30 64 L4 42 L38 38 Z" fill="#e8b04a"/>
+  </svg>
+  <svg class="deco" style="bottom:10%; left:8%; width:120px; opacity:.5;" viewBox="0 0 200 60" fill="none" stroke="#9bbf9f" stroke-width="3" stroke-linecap="round">
+    <path d="M5 30 Q30 5 55 30 T105 30 T155 30 T195 30" />
+  </svg>
+
+  <div class="content" style="gap: 2rem; align-items: center;">
+    <div class="stack-sm anim-up d1" style="text-align: center; max-width: 1100px;">
+      <div class="eyebrow">那我的 VIBE 到底是什么</div>
+      <h2 class="display-2">就 <span class="hl-coral">这么</span> 一路糙过来的</h2>
+    </div>
+
+    <div class="flow" style="gap: 0.5rem; max-width: 95%;">
+      <div class="flow-step anim-pop d1">先有个感觉</div>
+      <span class="flow-arrow anim-in d1">→</span>
+      <div class="flow-step anim-pop d2">当天就上</div>
+      <span class="flow-arrow anim-in d2">→</span>
+      <div class="flow-step coral anim-pop d3 wiggle">挨一顿打 😩</div>
+      <span class="flow-arrow anim-in d3">→</span>
+      <div class="flow-step anim-pop d4">改</div>
+      <span class="flow-arrow anim-in d4">→</span>
+      <div class="flow-step coral anim-pop d5 wiggle">再挨打 😖</div>
+      <span class="flow-arrow anim-in d5">→</span>
+      <div class="flow-step mustard anim-pop d6">再改</div>
+    </div>
+
+    <div class="anim-up d7 center-x" style="margin-top: 1.5rem;">
+      <p class="h1" style="color:var(--paper);">过程不优雅<span class="accent-coral">，</span>但 <span class="hl-paper">跑通了。</span></p>
+    </div>
+  </div>
+  <div class="slide-tag">VIBE 公式</div>
+  <div class="slide-num">03 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 4 ── 今天的标本（产品介绍 + 截图）
+============================================================ -->
+<section class="slide cream">
+  <svg class="deco floaty" style="top:5%; right:4%; width:70px;" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" fill="#1c2920"/>
+    <circle cx="38" cy="42" r="8" fill="#e98074"/>
+    <circle cx="62" cy="42" r="8" fill="#e98074"/>
+  </svg>
+  <svg class="deco floaty-slow" style="bottom:12%; left:3%; width:80px; --rot:-15deg;" viewBox="0 0 100 100" stroke="#4a7858" stroke-width="3.5" fill="none" stroke-linecap="round">
+    <path d="M30 20 L30 60 Q30 80 50 80 Q70 80 70 60 L70 20" />
+    <path d="M30 20 L70 20" />
+  </svg>
+
+  <div class="content" style="gap: 1.4rem;">
+    <div class="stack-sm anim-up d1">
+      <div class="eyebrow">今天拿来开刀的 CASE</div>
+      <h2 class="display-2">把书 <span class="underline-mark">变成</span> <span class="accent-coral">恐怖游戏</span> 的活动</h2>
+      <p class="lede" style="color:var(--ink-soft);">
+        2026.04.20 上线 · 已挨过几轮打 · 也改过几轮 · 正好做标本拆给大家看
+      </p>
+    </div>
+
+    <div class="row anim-up d2" style="gap: 0.8rem;">
+      <span class="sticker">📖 任何一本书</span>
+      <span class="flow-arrow" style="color:var(--green-mid);">→</span>
+      <span class="sticker green">🤖 AI 生成</span>
+      <span class="flow-arrow" style="color:var(--green-mid);">→</span>
+      <span class="sticker coral r2">👻 第一人称恐怖文游</span>
+    </div>
+
+    <div class="image-grid-3 anim-up d3" style="max-width: 1100px;">
+      <div class="img-wrap floaty">
+        <img src="../../Pasted%20image%2020260511214026.png" alt="小红书笔记封面">
+        <span class="tag">小红书笔记</span>
+      </div>
+      <div class="img-wrap floaty-slow">
+        <img src="../../9a48b462-2146-4ff3-b9d7-d54973196bb9.png" alt="游戏内画面">
+        <span class="tag" style="background:var(--green-mid);">游戏内</span>
+      </div>
+      <div class="img-wrap floaty">
+        <img src="../../43a9511f-a779-4bbb-9605-4bcd95732141.png" alt="游戏 CG">
+        <span class="tag" style="background:var(--mustard);color:var(--ink);">恐怖 CG</span>
+      </div>
+    </div>
+
+    <p class="body anim-up d4 center-x" style="color:var(--ink-soft); max-width: 900px; margin: 0.6rem auto 0;">
+      文游 + 选择对话 + 感染力十足的 CG，<span class="hl-mustard">凉气真的从屏幕里冒出来</span> 🥶
+    </p>
+  </div>
+  <div class="slide-tag">这是个什么活动</div>
+  <div class="slide-num">04 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 5 ── PART 1 半小时拍板（对话）
+============================================================ -->
+<section class="slide warm">
+  <svg class="deco floaty" style="top:5%; right:6%; width:60px;" viewBox="0 0 100 100" fill="none" stroke="#e8b04a" stroke-width="3.5" stroke-linecap="round">
+    <circle cx="50" cy="50" r="35"/>
+    <path d="M50 30 L50 50 L65 60"/>
+  </svg>
+  <svg class="deco" style="bottom:8%; right:4%; width:90px; opacity:.6;" viewBox="0 0 100 100" stroke="#e98074" stroke-width="2.5" fill="none">
+    <path d="M10 20 Q20 5 30 20 T50 20 T70 20 T90 20" stroke-linecap="round"/>
+  </svg>
+
+  <div class="content" style="max-width: 1300px; margin: 0 auto; gap: 1.2rem;">
+    <div class="row anim-up d1" style="gap: 1rem; align-items: baseline;">
+      <span class="sticker coral r-4">PART 1</span>
+      <h2 class="display-3">感觉先行 · <span class="underline-mark">半小时</span> 拍板</h2>
+    </div>
+    <p class="lede anim-up d1" style="color:var(--ink-soft);">看起来要做半个月的活动 — 我们怎么 30 分钟就定下来？</p>
+
+    <div class="row-2 anim-up d2" style="gap: 3vw; align-items: stretch; margin-top: 0.8rem;">
+      <div class="stack" style="justify-content: center;">
+        <div class="eyebrow">拍板的全过程</div>
+        <h3 class="h1">就这么 <span class="hl-mustard">聊着聊着</span> 定了 👇</h3>
+        <p class="body" style="color: var(--ink-soft); margin-top: 0.5rem;">
+          没有立项文档 · 没有需求评审<br>
+          就是聊天的形式直接定下来了。
+        </p>
+        <div class="card-soft" style="border-left: 6px solid var(--green-mid); margin-top: 1rem;">
+          <p class="body"><strong>为什么敢这么定？</strong><br>
+          AI 让试错成本崩塌了——做模板、写文案、画封面的时间都成倍缩短，<br>
+          真正花脑子的部分只剩下一个判断：<span class="hl-coral">这个产品能不能撑起一场宣传</span>。</p>
+        </div>
+      </div>
+
+      <div class="bubble-stack">
+        <div class="bubble left anim-up d3"><strong>产品大人</strong>：哎，我最近有个把书变成恐怖游戏的 idea，成品大概这样👇</div>
+        <div class="bubble right anim-up d4">感觉不错哎，那上线后发小红书怎么样？</div>
+        <div class="bubble left anim-up d5">恐怖故事应该蛮吃香的。</div>
+        <div class="bubble right anim-up d6">拿哪本书宣传？</div>
+        <div class="bubble left anim-up d7">《黄帝内经》怎么样？反差大。</div>
+        <div class="bubble right bold anim-up d8">没问题，就这么定了。</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">PART 1 · 半小时拍板</div>
+  <div class="slide-num">05 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 6 ── 金句：idea 多 缺时间
+============================================================ -->
+<section class="slide coral-bg">
+  <svg class="deco floaty" style="top:10%; left:8%; width:80px;" viewBox="0 0 100 100">
+    <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="#fffdf6"/>
+  </svg>
+  <svg class="deco floaty-slow" style="bottom:14%; right:10%; width:100px;" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="42" fill="none" stroke="#fffdf6" stroke-width="3" stroke-dasharray="6 6"/>
+  </svg>
+  <svg class="deco" style="top:14%; right:14%; width:50px; opacity:.7;" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" fill="#2d4a35"/>
+  </svg>
+
+  <div class="content center-x" style="gap: 1.2rem;">
+    <div class="anim-up d1" style="font-size: clamp(5rem, 12vw, 11rem); line-height: 0.8; font-family: Georgia, serif; color: var(--paper); opacity: 0.85;">"</div>
+
+    <p class="anim-up d2" style="font-size: clamp(2rem, 5vw, 4.5rem); font-weight: 900; line-height: 1.15; color: var(--paper); letter-spacing: -0.02em;">
+      idea 我们多的是，<br>
+      以前缺的是 <span class="hl-paper">时间</span>。<br>
+      <span class="anim-up d4" style="display:inline-block;">现在就是放手一搏——</span><br>
+      <span class="anim-up d5" style="display:inline-block; background: var(--green-deep); padding: 0.05em 0.3em; border-radius: 8px;">只要迭代够快，用户就骂不到我。</span>
+    </p>
+
+    <p class="lede anim-up d6" style="color: #fff1ee; margin-top: 1.4rem;">
+      — AI 让试错成本崩塌，所以我们 <strong>敢</strong> 这样定 —
+    </p>
+  </div>
+  <div class="slide-tag">金句 · 1</div>
+  <div class="slide-num">06 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 7 ── PART 2 当天上线（三栏时间线 + 避坑）
+============================================================ -->
+<section class="slide cream">
+  <svg class="deco spinny" style="top:6%; right:5%; width:60px; opacity:.5;" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#4a7858" stroke-width="3" stroke-dasharray="8 6"/>
+    <circle cx="50" cy="50" r="6" fill="#e98074"/>
+  </svg>
+
+  <div class="content" style="gap: 1rem;">
+    <div class="row anim-up d1" style="gap: 1rem; align-items: baseline;">
+      <span class="sticker coral r-4">PART 2</span>
+      <h2 class="display-3"><span class="underline-mark">当天</span> 就上 · 把规划周期砍成 <span class="hl-coral">1 天</span></h2>
+    </div>
+    <p class="lede anim-up d1" style="color: var(--ink-soft);">
+      以前预估一周的活，从拍板到上线 — 我做完是<strong>同一天</strong>。
+    </p>
+
+    <div class="row-3 anim-up d2" style="margin-top: 0.4rem;">
+      <div class="timeline-col">
+        <h4>🌅 上午</h4>
+        <ul>
+          <li>用宣传管线起 3 版小红书文案，挑最有"恐怖博主感"的一版</li>
+          <li>把"药铺守则"几条扔出来当钩子</li>
+          <li>同步生成《九章算术》《当代占星研究》两个备份案例 app</li>
+        </ul>
+      </div>
+      <div class="timeline-col">
+        <h4>☀️ 下午</h4>
+        <ul>
+          <li>用 AI 给三个宣传案例画宣传图</li>
+          <li>写群运营话术 + 避坑清单</li>
+          <li>写群公告模板，让它能复用（下次推理游戏不用改）</li>
+        </ul>
+      </div>
+      <div class="timeline-col">
+        <h4>🌙 晚上</h4>
+        <ul>
+          <li>同步到 <strong>12 个</strong> 社群</li>
+          <li>小红书发出去</li>
+          <li>回家睡觉 💤</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="row-2 anim-up d3" style="gap: 2vw; margin-top: 0.6rem; align-items: stretch;">
+      <div class="card" style="border-color: var(--coral); box-shadow: 4px 4px 0 var(--coral);">
+        <div class="eyebrow" style="color:var(--coral);">下午那份"避坑清单"</div>
+        <h3 class="h2" style="margin: 0.4rem 0;">不盯着 AI<br>就会有 <span class="hl-coral">"人机感"</span></h3>
+        <p class="body" style="color:var(--ink-soft); margin-top:0.4rem;">
+          ❌ 诚邀体验 &nbsp;❌ 赋能 / 颠覆 / 引领<br>
+          ❌ 三件事快速了解 + ①②③<br>
+          ❌ 一整段甩消息（必须拆成几条单独发）
+        </p>
+      </div>
+      <div class="card" style="border-color: var(--green-mid); box-shadow: 4px 4px 0 var(--green-mid);">
+        <div class="eyebrow" style="color:var(--green-mid);">vibe 运营的真相</div>
+        <h3 class="h2" style="margin: 0.4rem 0;">AI 让我能 <span class="hl-green">同时干 5 件事</span></h3>
+        <p class="body" style="color:var(--ink-soft); margin-top:0.4rem;">
+          但每件事最后那一脚<strong>还是我踢</strong>。<br>
+          AI 是那个帮你"启动"的人，不是替你做"成品"的人。
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">PART 2 · 当天上线</div>
+  <div class="slide-num">07 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 8 ── 第一波打 · 平台规则
+============================================================ -->
+<section class="slide warm">
+  <svg class="deco wiggle" style="top:6%; right:6%; width:90px;" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="42" fill="#e98074"/>
+    <path d="M28 50 L72 50" stroke="#fffdf6" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+
+  <div class="content" style="gap: 1rem;">
+    <div class="row anim-up d1" style="gap: 1rem; align-items: baseline;">
+      <span class="sticker coral r-4">PART 3</span>
+      <span class="sticker green">第 1 波打</span>
+      <h2 class="display-3"><span class="hl-coral">平台规则</span> 把我打了</h2>
+    </div>
+
+    <div class="row-2 anim-up d2" style="gap: 2.5vw; margin-top: 0.5rem; align-items: stretch;">
+      <div class="stack-lg">
+        <div class="card">
+          <div class="row" style="gap:0.6rem; align-items:baseline;">
+            <span class="sticker coral">🚫</span>
+            <h3 class="h1">首页 <span class="underline-mark">搜索不到</span></h3>
+          </div>
+          <p class="lede" style="margin-top: 0.6rem; color: var(--ink-soft);">文案被判 <strong>"疑似引流"</strong>。</p>
+          <div class="card-soft anim-pop d4" style="background: var(--green-pale); margin-top: 0.8rem; border-left: 5px solid var(--green-mid);">
+            <p class="body"><strong style="color:var(--green-mid);">→ 怎么改：</strong>找小红书检测违禁词的轮子，改完再上线</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="gap:0.6rem; align-items:baseline;">
+            <span class="sticker coral">📉</span>
+            <h3 class="h1">阅读量 <span class="underline-mark">不够</span></h3>
+          </div>
+          <p class="lede" style="margin-top: 0.6rem; color: var(--ink-soft);">可能是 <strong>封面不够吸引人</strong>。</p>
+          <div class="card-soft anim-pop d5" style="background: var(--green-pale); margin-top: 0.8rem; border-left: 5px solid var(--green-mid);">
+            <p class="body"><strong style="color:var(--green-mid);">→ 怎么改：</strong>找扒小红书封面的轮子，批量看效果，再上线</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack" style="justify-content: center; align-items: center; gap: 1rem;">
+        <img class="data-img anim-up d3" src="../../9479316e-98d1-45e7-91b7-a7ce997a4784.png" alt="小红书违规词检测工具" style="max-height: 50vh; max-width: 100%;">
+        <img class="data-img anim-up d4 wiggle" src="../../3730f08a-9127-4ccc-9333-ec81da140a92.png" alt="封面对比" style="max-height: 22vh;">
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">PART 3 · 第 1 波</div>
+  <div class="slide-num">08 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 9 ── 第二波打 · 群里反应
+============================================================ -->
+<section class="slide cream">
+  <svg class="deco floaty" style="top:5%; right:5%; width:70px;" viewBox="0 0 100 100">
+    <path d="M30 20 L70 20 L80 35 L80 65 L70 80 L30 80 L20 65 L20 35 Z" fill="#e8b04a" stroke="#1c2920" stroke-width="3"/>
+    <circle cx="38" cy="48" r="5" fill="#1c2920"/>
+    <circle cx="62" cy="48" r="5" fill="#1c2920"/>
+    <path d="M40 64 Q50 70 60 64" stroke="#1c2920" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <div class="content" style="gap: 1rem;">
+    <div class="row anim-up d1" style="gap: 1rem; align-items: baseline;">
+      <span class="sticker green">第 2 波打</span>
+      <h2 class="display-3"><span class="hl-mustard">群里反应</span> 褒贬不一</h2>
+    </div>
+    <p class="lede anim-up d1" style="color: var(--ink-soft);">
+      有的群秒讨论，有的群几乎没动静。我没整体修——<strong>对症下药</strong>。
+    </p>
+
+    <div class="stack" style="max-width: 1200px; margin-top: 0.6rem; gap: 0.9rem;">
+      <div class="card anim-up d2" style="border-left: 8px solid var(--coral); padding: 1.2rem 1.8rem;">
+        <div class="row" style="gap: 0.6rem; align-items: baseline;">
+          <span class="sticker coral">改 01</span>
+          <h3 class="h1">统一群发 → <span class="hl-green">按活跃度排序</span></h3>
+        </div>
+        <p class="body" style="color: var(--ink-soft); margin-top: 0.4rem;">活跃群先发 · 按群主题发 · 看反应再发其他群 —— <strong>别在死群里浪费弹药</strong></p>
+      </div>
+
+      <div class="card anim-up d3" style="border-left: 8px solid var(--coral); padding: 1.2rem 1.8rem;">
+        <div class="row" style="gap: 0.6rem; align-items: baseline;">
+          <span class="sticker coral">改 02</span>
+          <h3 class="h1">给用户作品加 <span class="hl-green">"接话模板"</span></h3>
+        </div>
+        <p class="body" style="color: var(--ink-soft); margin-top: 0.4rem;">用户玩出离谱剧情 → 立刻问"要不要转发到其他群" —— <strong>用户作品就是下一波最好的素材</strong></p>
+      </div>
+
+      <div class="card anim-up d4" style="border-left: 8px solid var(--coral); padding: 1.2rem 1.8rem;">
+        <div class="row" style="gap: 0.6rem; align-items: baseline;">
+          <span class="sticker coral">改 03</span>
+          <h3 class="h1">加 <span class="hl-green">"专业书"</span> 鼓励话术</h3>
+        </div>
+        <p class="body" style="color: var(--ink-soft); margin-top: 0.4rem;">"医学 / 法律 / 会计那种程序感的书，出来特别吓人" —— <strong>给用户一个上传冷门书的理由</strong></p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">PART 3 · 第 2 波</div>
+  <div class="slide-num">09 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 10 ── 第三波打 · 老板三问
+============================================================ -->
+<section class="slide green">
+  <svg class="deco floaty" style="top:6%; left:5%; width:80px;" viewBox="0 0 100 100">
+    <text x="50" y="76" font-size="86" text-anchor="middle" fill="#e98074" font-weight="900" font-family="Georgia, serif">?</text>
+  </svg>
+  <svg class="deco floaty-slow" style="top:14%; right:8%; width:60px; --rot:12deg;" viewBox="0 0 100 100">
+    <text x="50" y="76" font-size="86" text-anchor="middle" fill="#e8b04a" font-weight="900" font-family="Georgia, serif">?</text>
+  </svg>
+  <svg class="deco floaty" style="bottom:14%; right:5%; width:70px; --rot:-8deg;" viewBox="0 0 100 100">
+    <text x="50" y="76" font-size="86" text-anchor="middle" fill="#9bbf9f" font-weight="900" font-family="Georgia, serif">?</text>
+  </svg>
+
+  <div class="content" style="gap: 1.2rem;">
+    <div class="row anim-up d1" style="gap: 1rem; align-items: baseline;">
+      <span class="sticker coral">第 3 波打</span>
+      <h2 class="display-3" style="color: var(--paper);">老板的 <span class="hl-coral">灵魂三问</span></h2>
+    </div>
+
+    <div class="stack anim-up d2" style="max-width: 1200px; margin: 0.8rem auto 0; gap: 0.9rem; width: 100%;">
+      <div class="card-translucent anim-pop d2" style="display:flex; align-items:center; gap: 1.2rem;">
+        <span class="sticker mustard" style="flex-shrink:0;">Q1</span>
+        <p class="lede" style="color: var(--paper);">这个活动转化到 <span class="hl-coral">付费 / 留存</span> 的链路你想过吗？</p>
+      </div>
+      <div class="card-translucent anim-pop d3" style="display:flex; align-items:center; gap: 1.2rem;">
+        <span class="sticker mustard" style="flex-shrink:0;">Q2</span>
+        <p class="lede" style="color: var(--paper);">你做这个是为了 <span class="hl-coral">涨粉</span>，还是为了 <span class="hl-coral">把人导到产品里</span>？</p>
+      </div>
+      <div class="card-translucent anim-pop d4" style="display:flex; align-items:center; gap: 1.2rem;">
+        <span class="sticker mustard" style="flex-shrink:0;">Q3</span>
+        <p class="lede" style="color: var(--paper);">你怎么判断这次 <span class="hl-coral">成功 还是 失败</span>？</p>
+      </div>
+    </div>
+
+    <div class="anim-up d5 center-x" style="margin-top: 1rem;">
+      <p style="font-size: clamp(1.6rem, 3.5vw, 3rem); font-weight: 900; color: var(--paper);">
+        —— 我当时 <span class="hl-coral">一个都答不上来。</span>
+      </p>
+    </div>
+  </div>
+  <div class="slide-tag">PART 3 · 第 3 波</div>
+  <div class="slide-num">10 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 11 ── 三问 → 三答
+============================================================ -->
+<section class="slide warm">
+  <svg class="deco floaty" style="top:8%; right:5%; width:50px;" viewBox="0 0 100 100" fill="none" stroke="#4a7858" stroke-width="4" stroke-linecap="round">
+    <path d="M20 50 L45 75 L85 25"/>
+  </svg>
+
+  <div class="content" style="gap: 1rem;">
+    <div class="stack-sm anim-up d1">
+      <span class="eyebrow">回去之后我倒过来想</span>
+      <h2 class="display-3">从 <span class="hl-mustard">最容易</span> 的那个开始答</h2>
+    </div>
+
+    <div class="stack" style="max-width: 1300px; margin: 0.4rem auto 0; gap: 0.9rem; width: 100%;">
+      <div class="card anim-up d2" style="border-left: 8px solid var(--green-mid); display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center;">
+        <div style="text-align: center;">
+          <div class="eyebrow" style="color: var(--green-mid);">先答 Q2</div>
+          <div class="h1" style="color: var(--green-mid);">涨粉 vs 官网引流</div>
+        </div>
+        <p class="lede"><strong class="accent-green">官网引流。</strong>涨粉只是手段——阅读再高没人来 pdf2app 玩，<span class="hl-coral">这次就白做了</span>。</p>
+      </div>
+
+      <div class="card anim-up d3" style="border-left: 8px solid var(--green-mid); display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center;">
+        <div style="text-align: center;">
+          <div class="eyebrow" style="color: var(--green-mid);">再答 Q3</div>
+          <div class="h1" style="color: var(--green-mid);">成功标准</div>
+        </div>
+        <p class="lede">不看阅读量、不看涨粉，看三个数：<br><span class="hl-mustard">新用户数</span> · <span class="hl-mustard">上传书的用户数</span> · <span class="hl-mustard">玩出作品愿意分享的用户数</span></p>
+      </div>
+
+      <div class="card anim-up d4" style="border-left: 8px solid var(--coral); display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center;">
+        <div style="text-align: center;">
+          <div class="eyebrow" style="color: var(--coral);">最后答 Q1</div>
+          <div class="h1 accent-coral">付费链路</div>
+        </div>
+        <p class="lede"><strong class="accent-coral">没硬接。</strong>"这一波先跑'有没有人愿意玩'，下一波专门设计往付费推。" —<br><em style="color: var(--ink-soft);">承认这次不解决，比硬装一个糙链路上去靠谱。</em></p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">三问 · 三答</div>
+  <div class="slide-num">11 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 12 ── 金句 · 三问最值钱
+============================================================ -->
+<section class="slide coral-bg">
+  <svg class="deco floaty" style="top:10%; left:8%; width:80px;" viewBox="0 0 100 100">
+    <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="#e8b04a"/>
+  </svg>
+  <svg class="deco floaty-slow" style="bottom:12%; right:10%; width:60px;" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="42" fill="none" stroke="#fffdf6" stroke-width="4" stroke-dasharray="8 6"/>
+  </svg>
+
+  <div class="content center-x" style="gap: 1rem;">
+    <div class="anim-up d1" style="font-size: clamp(5rem, 12vw, 11rem); line-height: 0.8; font-family: Georgia, serif; color: var(--paper); opacity: 0.85;">"</div>
+
+    <p class="anim-up d2" style="font-size: clamp(2rem, 5vw, 4.4rem); font-weight: 900; line-height: 1.15; color: var(--paper); letter-spacing: -0.02em;">
+      老板这三问最值钱的<br>
+      <span class="anim-up d3" style="display:inline-block;">不是问题 <strong>本身</strong>——</span><br>
+      <span class="anim-up d4" style="display:inline-block; background: var(--paper); color: var(--coral); padding: 0.05em 0.4em; border-radius: 10px; box-shadow: 5px 5px 0 var(--green-deep); margin-top: 0.4rem;">是逼我给自己定一次成功标准。</span>
+    </p>
+
+    <p class="lede anim-up d5" style="color: #fff1ee; margin-top: 1.4rem; max-width: 1000px;">
+      以前做活动 — 凭感觉。做完 — 凭感觉。<br>
+      <strong>现在每个活动上线前，强制自己回答这三问。答不上来 — 别上。</strong>
+    </p>
+  </div>
+  <div class="slide-tag">金句 · 2</div>
+  <div class="slide-num">12 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 13 ── 不改 + 循环没有头
+============================================================ -->
+<section class="slide green">
+  <svg class="deco spinny" style="top:8%; right:6%; width:80px; opacity:.6;" viewBox="0 0 100 100">
+    <path d="M50 10 a40 40 0 1 1 -28 11" fill="none" stroke="#e98074" stroke-width="4" stroke-linecap="round"/>
+    <path d="M22 21 L18 12 L28 18" fill="none" stroke="#e98074" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+
+  <div class="content" style="gap: 1.4rem;">
+    <div class="anim-up d1">
+      <span class="eyebrow">PART 4 · PART 5</span>
+      <h2 class="display-3" style="color: var(--paper); margin-top: 0.4rem;">
+        <span class="hl-coral">不改</span> 一类东西 · <span class="hl-mustard">循环</span> 没有头
+      </h2>
+    </div>
+
+    <div class="row-2 anim-up d2" style="gap: 2.5vw; align-items: stretch; margin-top: 0.4rem;">
+      <div class="card" style="border-color: var(--coral); box-shadow: 5px 5px 0 var(--coral); background: var(--paper); color: var(--ink);">
+        <div class="eyebrow" style="color: var(--coral);">我故意没改</div>
+        <h3 class="h1" style="margin-top: 0.4rem; color: var(--ink);">不改 <span class="underline-mark">产品 / spec</span> 本身</h3>
+        <p class="body" style="margin-top: 0.8rem; color: var(--ink-soft);">我现在的角色就是<strong style="color: var(--ink);"> "上线-挨打-收集信号" </strong>——模板层是产品和技术的活。<br><br>把信号收集干净给到他们，<strong style="color: var(--ink);">不抢别人的活</strong>。</p>
+        <p class="body" style="margin-top: 0.8rem; padding: 0.6rem 0.8rem; background: var(--coral-pale); border-radius: 10px; color: var(--ink);">
+          <strong>Vibe 运营要清楚自己改什么、不改什么。</strong>
+        </p>
+      </div>
+
+      <div class="card" style="border-color: var(--mustard); box-shadow: 5px 5px 0 var(--mustard); background: var(--paper); color: var(--ink);">
+        <div class="eyebrow" style="color: var(--mustard);">这循环</div>
+        <h3 class="h1" style="margin-top: 0.4rem; color: var(--ink);">没有 <span class="underline-mark">头</span></h3>
+        <p class="body" style="margin-top: 0.8rem; color: var(--ink-soft);">改完之后，会再被打。<br>再改完，会再再被打。<br><br>但这<strong style="color: var(--ink);">不是失败</strong>—— 这就是 vibe 运营的<strong style="color: var(--ink);">运行方式</strong>。</p>
+        <p class="body" style="margin-top: 0.8rem; padding: 0.6rem 0.8rem; background: #f5edd2; border-radius: 10px; color: var(--ink);">
+          <strong>上线 = 开始挨打 = 开始学习。</strong><br>
+          活动上线之后才是 <strong>真正开工</strong>，不是结束。
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">PART 4 + 5</div>
+  <div class="slide-num">13 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 14 ── 数据证明 104 → 2682
+============================================================ -->
+<section class="slide warm">
+  <svg class="deco floaty" style="top:6%; left:6%; width:70px;" viewBox="0 0 100 100">
+    <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="#e8b04a"/>
+  </svg>
+  <svg class="deco floaty-slow" style="top:8%; right:8%; width:60px;" viewBox="0 0 100 100">
+    <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z" fill="#e98074"/>
+  </svg>
+
+  <div class="content" style="gap: 1rem;">
+    <div class="stack-sm anim-up d1">
+      <span class="eyebrow">事实证明：挨打 + 改 真的有用</span>
+      <h2 class="display-3">最新一条小红书阅读量，已经是 <span class="hl-mustard">一个月前的</span> <span class="multiplier pulsy">20×</span></h2>
+    </div>
+
+    <div class="row" style="gap: 2.5vw; align-items: center; justify-content: center; margin-top: 1rem;">
+      <div class="data-card r-1 anim-pop d2" style="min-width: 320px;">
+        <div class="label">一个月前</div>
+        <div class="num" style="color: var(--ink-soft);">104</div>
+        <p class="small">阅读量</p>
+        <img class="data-img" src="../../08f078fac0e31b36ae13fc890991110e.png" alt="一个月前阅读量" style="max-height: 22vh; margin-top: 0.8rem;">
+      </div>
+
+      <div class="anim-up d3" style="display: flex; flex-direction: column; align-items: center; gap: 0.3rem;">
+        <div style="font-size: clamp(3rem, 6vw, 5rem); color: var(--green-mid); font-weight: 900;">→</div>
+        <div class="multiplier" style="font-size: clamp(2.5rem, 5vw, 4rem);">20×</div>
+      </div>
+
+      <div class="data-card r1 anim-pop d4" style="min-width: 320px;">
+        <div class="label">现在</div>
+        <div class="num" style="color: var(--coral);">2,682</div>
+        <p class="small">阅读量</p>
+        <img class="data-img" src="../../Pasted%20image%2020260511231937.png" alt="现在阅读量" style="max-height: 22vh; margin-top: 0.8rem;">
+      </div>
+    </div>
+
+    <p class="lede anim-up d5 center-x" style="color: var(--ink-soft); margin-top: 0.8rem;">
+      每改一轮，它就 <strong>多懂用户一点</strong>。 <span class="hl-green">活动一直活着。</span>
+    </p>
+  </div>
+  <div class="slide-tag">数据证明</div>
+  <div class="slide-num">14 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 15 ── 三条带走（全在一页）
+============================================================ -->
+<section class="slide cream">
+  <svg class="deco floaty" style="top:5%; right:6%; width:80px;" viewBox="0 0 100 100">
+    <path d="M50 10 L62 38 L96 42 L70 64 L78 96 L50 78 L22 96 L30 64 L4 42 L38 38 Z" fill="#e98074"/>
+  </svg>
+
+  <div class="content" style="gap: 1.2rem;">
+    <div class="stack-sm anim-up d1">
+      <span class="eyebrow">最后</span>
+      <h2 class="display-2">三条 <span class="underline-mark">带走</span> 的东西</h2>
+      <p class="lede" style="color: var(--ink-soft);">不是方法论 — 是我自己挨打挨出来的<strong>体感</strong></p>
+    </div>
+
+    <div class="row-3 anim-up d2" style="margin-top: 0.6rem; gap: 1.4rem; align-items: stretch;">
+      <div class="card" style="background: var(--green-pale); border-color: var(--green-mid); box-shadow: 5px 5px 0 var(--green-mid); display: flex; flex-direction: column;">
+        <div class="row" style="gap: 0.5rem;">
+          <span class="sticker green">01</span>
+          <span class="eyebrow">第 1 条</span>
+        </div>
+        <h3 class="h1" style="margin: 0.8rem 0 0.6rem;">让 <span class="hl-green">感觉</span> 先跑起来</h3>
+        <p class="body" style="color: var(--ink); flex-grow: 1;">
+          不要等想清楚再做——<br>
+          <strong>因为你想不清楚的部分，本来就要靠做出来才能想清楚。</strong>
+        </p>
+        <div class="card-soft" style="margin-top: 0.8rem; background: var(--paper); padding: 0.8rem 1rem;">
+          <p class="small">"判断要不要做的成本，已经比做这件事本身的成本还高了。"</p>
+        </div>
+      </div>
+
+      <div class="card" style="background: var(--coral-pale); border-color: var(--coral); box-shadow: 5px 5px 0 var(--coral); display: flex; flex-direction: column;">
+        <div class="row" style="gap: 0.5rem;">
+          <span class="sticker coral">02</span>
+          <span class="eyebrow" style="color: var(--coral);">第 2 条</span>
+        </div>
+        <h3 class="h1" style="margin: 0.8rem 0 0.6rem;">AI 给你 <span class="hl-coral">"草稿态"</span> 决策</h3>
+        <p class="body" style="color: var(--ink); flex-grow: 1;">
+          AI 写文案、起标题、列方案——<br>
+          每一份你都要 <strong>自己读一遍、改一遍</strong>。
+        </p>
+        <div class="card-soft" style="margin-top: 0.8rem; background: var(--paper); padding: 0.8rem 1rem;">
+          <p class="small">60 分草稿 → 你改到 80 分。<br><strong>你的工作是改稿，不是写稿。</strong></p>
+        </div>
+      </div>
+
+      <div class="card" style="background: #f5edd2; border-color: var(--mustard); box-shadow: 5px 5px 0 var(--mustard); display: flex; flex-direction: column;">
+        <div class="row" style="gap: 0.5rem;">
+          <span class="sticker mustard">03</span>
+          <span class="eyebrow" style="color: var(--mustard);">第 3 条</span>
+        </div>
+        <h3 class="h1" style="margin: 0.8rem 0 0.6rem;">挨打 <span class="hl-mustard">要快</span>，改要更快</h3>
+        <p class="body" style="color: var(--ink); flex-grow: 1;">
+          <strong>上线 24h 内挨第一顿打，48h 内出第一版改动。</strong><br>
+          用户的注意力窗口比你想的短。
+        </p>
+        <div class="card-soft" style="margin-top: 0.8rem; background: var(--paper); padding: 0.8rem 1rem;">
+          <p class="small">"在它还活着的时候改它，<br>不是等它凉了之后做尸检。"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-tag">三条带走</div>
+  <div class="slide-num">15 / 16</div>
+</section>
+
+<!-- ============================================================
+     SLIDE 16 ── 谢谢大家
+============================================================ -->
+<section class="slide green">
+  <div class="blob" style="width:380px;height:380px;background:var(--coral);top:-100px;right:-100px;opacity:.3;"></div>
+  <div class="blob" style="width:280px;height:280px;background:var(--mustard);bottom:-100px;left:-80px;opacity:.25;"></div>
+  <svg class="deco floaty" style="top:12%; left:10%; width:60px;" viewBox="0 0 100 100">
+    <path d="M50 10 L62 38 L96 42 L70 64 L78 96 L50 78 L22 96 L30 64 L4 42 L38 38 Z" fill="#e98074"/>
+  </svg>
+  <svg class="deco floaty-slow" style="top:14%; right:12%; width:54px;" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="#e8b04a" stroke-width="4" stroke-dasharray="6 6"/>
+  </svg>
+  <svg class="deco floaty" style="bottom:18%; right:6%; width:70px;" viewBox="0 0 100 100">
+    <path d="M50 10 L58 42 L92 50 L58 58 L50 90 L42 58 L8 50 L42 42 Z" fill="#9bbf9f"/>
+  </svg>
+
+  <div class="content center-x" style="gap: 1.4rem; align-items: center;">
+    <div class="bubu xl floaty anim-pop d1" style="background: var(--mustard);"><div class="face"><div class="cheek l"></div><div class="cheek r"></div><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div></div>
+
+    <h1 class="display-1 anim-up d2" style="color: var(--paper);">谢谢大家</h1>
+    <p class="lede anim-up d3" style="color: var(--green-pale);">我是布布 · pdf2app 新手运营</p>
+
+    <div class="row anim-up d4" style="gap: 0.8rem; justify-content: center; margin-top: 1rem;">
+      <span class="sticker floaty">先有个感觉</span>
+      <span class="sticker green r2 floaty-slow">当天就上</span>
+      <span class="sticker coral r-4 floaty">挨打 → 改</span>
+    </div>
+
+    <p class="anim-up d5" style="font-size: clamp(1.2rem, 1.8vw, 1.6rem); color: var(--green-pale); margin-top: 1.2rem; max-width: 800px;">
+      Vibe 运营听起来很糙，但它是一种 <span class="hl-paper">诚实</span> ——<br>
+      我承认我没想清楚，但我已经在改了。
+    </p>
+  </div>
+  <div class="slide-tag">END</div>
+  <div class="slide-num">16 / 16</div>
+</section>
+
+</div>
+
+<button class="nav-btn nav-prev" id="prev" aria-label="上一页">←</button>
+<button class="nav-btn nav-next" id="next" aria-label="下一页">→</button>
+<div class="progress" id="progress"></div>
+<div class="hint">← → 翻页 · 点击屏幕左右两侧</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const progress = document.getElementById('progress');
+  let current = 0;
+  const total = slides.length;
+
+  function show(i) {
+    current = Math.max(0, Math.min(total - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
+    progress.style.width = ((current + 1) / total * 100) + '%';
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  document.getElementById('prev').addEventListener('click', () => show(current - 1));
+  document.getElementById('next').addEventListener('click', () => show(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'ArrowDown') {
+      e.preventDefault(); show(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'ArrowUp') {
+      e.preventDefault(); show(current - 1);
+    } else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(total - 1); }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.nav-btn')) return;
+    if (e.target.closest('img')) return;
+    if (e.target.closest('a')) return;
+    const x = e.clientX, w = window.innerWidth;
+    if (x > w * 0.62) show(current + 1);
+    else if (x < w * 0.38) show(current - 1);
+  });
+
+  const hash = window.location.hash.replace('#', '');
+  if (hash && !isNaN(hash)) show(parseInt(hash) - 1);
+  else show(0);
+</script>
+</body>
+</html>
