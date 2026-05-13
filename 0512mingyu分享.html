@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>把你的人生从散落的文件里重新整理出来 · AI 个人站生成器</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f8f9fc;
+    color: #111827;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* === Stage === */
+  .stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  .track {
+    display: flex;
+    height: 100%;
+    transition: transform 600ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .slide {
+    flex: 0 0 100vw;
+    height: 100vh;
+    position: relative;
+    padding: 6vh 8vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* === Background mood layers (subtle, like the site) === */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(140px);
+    opacity: 0.4;
+    pointer-events: none;
+    transition: transform 800ms ease, opacity 800ms ease;
+  }
+  .slide.s1 .orb-a { width: 700px; height: 700px; background: radial-gradient(circle, rgba(108, 99, 255, 0.14), transparent 70%); top: -20%; right: -10%; animation: floatA 25s ease-in-out infinite; }
+  .slide.s1 .orb-b { width: 600px; height: 600px; background: radial-gradient(circle, rgba(244, 114, 182, 0.1), transparent 70%); bottom: -15%; left: -10%; animation: floatB 30s ease-in-out infinite; }
+  .slide.s2 .orb-a { width: 700px; height: 700px; background: radial-gradient(circle, rgba(99, 102, 241, 0.1), transparent 70%); top: -15%; left: 25%; animation: floatA 25s ease-in-out infinite; }
+  .slide.s3 .orb-a { width: 700px; height: 700px; background: radial-gradient(circle, rgba(16, 185, 129, 0.08), transparent 70%); bottom: -20%; right: -10%; animation: floatA 28s ease-in-out infinite; }
+  .slide.s3 .orb-b { width: 500px; height: 500px; background: radial-gradient(circle, rgba(6, 182, 212, 0.08), transparent 70%); top: -10%; left: -10%; animation: floatB 24s ease-in-out infinite; }
+  .slide.s4 .orb-a { width: 700px; height: 700px; background: radial-gradient(circle, rgba(249, 115, 22, 0.08), transparent 70%); top: 25%; right: -25%; animation: floatB 28s ease-in-out infinite; }
+
+  @keyframes floatA {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(-60px, 40px) scale(1.08); }
+    66% { transform: translate(40px, -30px) scale(0.95); }
+  }
+  @keyframes floatB {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(50px, -40px) scale(1.08); }
+  }
+
+  /* === Slide 1: Title + Product Intro === */
+  .s1 .eyebrow {
+    font-size: 13px;
+    color: #6366f1;
+    margin-bottom: 28px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    opacity: 0;
+    animation: fadeUp 700ms 200ms forwards;
+  }
+  .s1 h1 {
+    font-size: clamp(34px, 5.5vw, 78px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: 24px;
+    color: #111827;
+  }
+  .s1 h1 .word { display: inline-block; opacity: 0; animation: fadeUp 700ms forwards; }
+  .s1 h1 .word.accent {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .s1 .sub {
+    font-size: clamp(15px, 1.5vw, 20px);
+    color: #475569;
+    max-width: 780px;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 700ms 1100ms forwards;
+    line-height: 1.6;
+  }
+  .s1 .demo-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 700ms 1300ms forwards;
+  }
+  .s1 .demo-cta {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    padding: 14px 26px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.25);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .s1 .demo-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(99, 102, 241, 0.35);
+  }
+  .s1 .demo-cta .arrow { display: inline-block; margin-left: 8px; transition: transform 200ms; }
+  .s1 .demo-cta:hover .arrow { transform: translateX(4px); }
+  .s1 .url-text {
+    font-family: "SF Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 14px;
+    color: #64748b;
+  }
+  .s1 .structure-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    max-width: 880px;
+    opacity: 0;
+    animation: fadeUp 700ms 1500ms forwards;
+  }
+  .s1 .struct-card {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .s1 .struct-card .struct-label {
+    font-size: 11px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .s1 .struct-card .struct-flow {
+    font-size: 14px;
+    color: #111827;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .s1 .struct-card .struct-flow .step {
+    display: inline-block;
+    padding: 4px 10px;
+    background: rgba(99, 102, 241, 0.08);
+    color: #4338ca;
+    border-radius: 8px;
+    margin: 2px 0;
+  }
+  .s1 .struct-card.alt .struct-flow .step {
+    background: rgba(16, 185, 129, 0.1);
+    color: #047857;
+  }
+  .s1 .struct-card .arrow {
+    color: #94a3b8;
+    margin: 0 4px;
+  }
+  .s1 .struct-card .plus {
+    color: #cbd5e1;
+    margin: 0 6px;
+    font-weight: 400;
+  }
+  .s1 .footer {
+    position: absolute;
+    bottom: 32px;
+    left: 8vw;
+    right: 8vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 12px;
+    color: #94a3b8;
+    opacity: 0;
+    animation: fadeUp 700ms 1700ms forwards;
+  }
+
+  /* === Slide 2 / 3 / 4 common === */
+  .s2 h2, .s3 h2, .s4 h2 {
+    font-size: clamp(28px, 3.2vw, 44px);
+    font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: -0.02em;
+    color: #111827;
+  }
+  .section-tag {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    color: #fff;
+  }
+  .s2 .section-tag { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+  .s3 .section-tag { background: linear-gradient(135deg, #10b981, #06b6d4); }
+  .s4 .section-tag { background: linear-gradient(135deg, #f97316, #ec4899); }
+
+  .s2 .desc, .s3 .desc, .s4 .desc {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 30px;
+    max-width: 760px;
+    line-height: 1.6;
+  }
+
+  /* === Slide 2: Creation Journey Timeline === */
+  .timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 36px;
+    left: 4%;
+    right: 4%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.3), transparent);
+  }
+  .tl-node {
+    position: relative;
+    cursor: pointer;
+    text-align: center;
+    padding-top: 12px;
+  }
+  .tl-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #8b5cf6;
+    margin: 0 auto;
+    margin-bottom: 16px;
+    transition: all 300ms ease;
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.3);
+  }
+  .tl-node:hover .tl-dot,
+  .tl-node.expanded .tl-dot {
+    background: #8b5cf6;
+    transform: scale(1.4);
+    box-shadow: 0 0 0 8px rgba(139, 92, 246, 0.15);
+  }
+  .tl-day {
+    font-size: 11px;
+    color: #6366f1;
+    font-family: "SF Mono", ui-monospace, SFMono-Regular, monospace;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .tl-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.35;
+    margin-bottom: 8px;
+    min-height: 36px;
+  }
+  .tl-detail {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: #475569;
+    line-height: 1.55;
+    text-align: left;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 400ms ease, opacity 300ms ease, padding 400ms ease, margin-top 400ms ease;
+    margin-top: 0;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.06);
+  }
+  .tl-node.expanded .tl-detail {
+    max-height: 280px;
+    opacity: 1;
+    margin-top: 8px;
+  }
+  .tl-detail .label {
+    display: block;
+    font-size: 9.5px;
+    color: #6366f1;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 4px;
+    margin-top: 8px;
+  }
+  .tl-detail .label:first-child { margin-top: 0; }
+  .tl-hint {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 28px;
+    font-style: italic;
+  }
+
+  /* === Slide 3: Architecture === */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 12px;
+    flex: 1;
+    max-height: 72vh;
+  }
+  .arch-col {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+  .arch-col.kb { border-color: rgba(99, 102, 241, 0.2); }
+  .arch-col.build { border-color: rgba(249, 115, 22, 0.2); }
+  .arch-col-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .arch-col-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .arch-col.kb .arch-col-icon { background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25); }
+  .arch-col.build .arch-col-icon { background: linear-gradient(135deg, #f97316, #ec4899); box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25); }
+  .arch-col-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .arch-col-tagline {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+  .arch-item {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .arch-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .arch-item:first-of-type { padding-top: 0; }
+  .arch-item-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 5px;
+  }
+  .arch-col.kb .arch-item-title { color: #4338ca; }
+  .arch-col.build .arch-item-title { color: #c2410c; }
+  .arch-item-desc {
+    font-size: 11.5px;
+    color: #475569;
+    line-height: 1.6;
+  }
+
+  /* === Slide 4: Reflection Q-cards === */
+  .q-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+    flex: 1;
+    max-height: 72vh;
+  }
+  .q-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(249, 115, 22, 0.18);
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    transition: all 300ms ease;
+    box-shadow: 0 4px 16px rgba(249, 115, 22, 0.04);
+  }
+  .q-card:hover {
+    border-color: rgba(249, 115, 22, 0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(249, 115, 22, 0.08);
+  }
+  .q-num {
+    font-family: "SF Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 10.5px;
+    color: #f97316;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .q-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #9a3412;
+    line-height: 1.35;
+    margin-bottom: 14px;
+  }
+  .q-body {
+    font-size: 11.5px;
+    color: #475569;
+    line-height: 1.6;
+    flex: 1;
+  }
+  .q-point {
+    margin-bottom: 12px;
+    padding-left: 12px;
+    border-left: 2px solid rgba(249, 115, 22, 0.4);
+  }
+  .q-point:last-child { margin-bottom: 0; }
+  .q-point .qp-head {
+    color: #111827;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .q-point .qp-arrow {
+    color: #c2410c;
+    margin: 5px 0 0;
+    font-style: italic;
+  }
+  .q-point strong {
+    color: #c2410c;
+    font-weight: 600;
+  }
+
+  /* === Nav === */
+  .nav {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 999px;
+    padding: 8px 16px;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: #475569;
+    font-size: 18px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 200ms ease, color 200ms ease;
+  }
+  .nav-btn:hover { background: rgba(0, 0, 0, 0.05); color: #111827; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .nav-dots {
+    display: flex;
+    gap: 8px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: all 250ms ease;
+  }
+  .dot.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    transform: scale(1.4);
+  }
+  .nav-meta {
+    font-family: "SF Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    color: #94a3b8;
+    padding-left: 8px;
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .key-hint {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    font-size: 11px;
+    color: #64748b;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    user-select: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .key-hint kbd {
+    background: rgba(0, 0, 0, 0.06);
+    color: #475569;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 10px;
+    margin: 0 2px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .slide { padding: 8vh 6vw; }
+    .s1 .structure-row { grid-template-columns: 1fr; }
+    .timeline { grid-template-columns: repeat(2, 1fr); }
+    .timeline::before { display: none; }
+    .arch-grid { grid-template-columns: 1fr; max-height: none; }
+    .q-grid { grid-template-columns: 1fr; grid-template-rows: auto; max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="key-hint">
+  <kbd>←</kbd> <kbd>→</kbd> 翻页 · <kbd>F</kbd> 全屏
+</div>
+
+<div class="stage">
+  <div class="track" id="track">
+
+    <!-- ============ SLIDE 1: TITLE + PRODUCT INTRO ============ -->
+    <section class="slide s1">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+
+      <p class="eyebrow">AI 个人站生成器 · PRODUCT INTRO</p>
+      <h1>
+        <span class="word" style="animation-delay: 350ms">把你的人生</span><br>
+        <span class="word accent" style="animation-delay: 550ms">从散落的文件里</span>
+        <span class="word accent" style="animation-delay: 750ms">重新整理出来</span>
+      </h1>
+      <p class="sub">一个让 LLM 把你乱七八糟的个人文件——简历、博客、项目文档、链接——做一系列信息抽取和结构化处理,然后据此生成你想要的各式风格的个人网站。</p>
+
+      <div class="demo-row">
+        <a class="demo-cta" href="https://portfolioai.pdf2app.cn" target="_blank" rel="noopener">
+          现场体验 Demo<span class="arrow">→</span>
+        </a>
+        <span class="url-text">portfolioai.pdf2app.cn</span>
+      </div>
+
+      <div class="structure-row">
+        <div class="struct-card">
+          <div class="struct-label">整体流程</div>
+          <div class="struct-flow">
+            <span class="step">知识挖掘</span><span class="arrow">→</span><span class="step">沉淀</span><span class="arrow">→</span><span class="step">设计</span><span class="arrow">→</span><span class="step">构建</span>
+          </div>
+        </div>
+        <div class="struct-card alt">
+          <div class="struct-label">网站结构</div>
+          <div class="struct-flow">
+            <span class="step">主体</span><span class="plus">+</span><span class="step">时间线</span><span class="plus">+</span><span class="step">故事</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>分享者 · vibe coder</span>
+        <span>2026 / 05</span>
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 2: 产品创建历程 ============ -->
+    <section class="slide s2">
+      <div class="orb orb-a"></div>
+      <span class="section-tag">产品创建历程</span>
+      <h2>从一个朴素想法 → 一个上线产品</h2>
+      <p class="desc">一路上"我以为对、后来发现错"的 6 个节点。<strong style="color:#111827">点击节点展开当时发生的事 ↓</strong></p>
+
+      <div class="timeline">
+        <div class="tl-node" data-i="0">
+          <div class="tl-dot"></div>
+          <div class="tl-day">STEP 1</div>
+          <div class="tl-title">起点:Create Any Site</div>
+          <div class="tl-detail">
+            <span class="label">最初想做</span>
+            anything2KB2anythingsite——输入任何东西,生成任意网站。听上去通用。
+            <span class="label">实际撞墙</span>
+            通用就是需求模糊的陷阱。vibe 的时候容易修炼入魔,demo 搭得很快,但每个环节都有坑,测试改了很久效果都不明显。
+            <span class="label">教训</span>
+            <strong style="color:#c2410c">第一个 vibe 产品的小白,不建议直接修炼最高心法。</strong>前期架构和目标不清,想一句话搭一个又复杂又灵活的系统,几乎不可能。
+          </div>
+        </div>
+
+        <div class="tl-node" data-i="1">
+          <div class="tl-dot"></div>
+          <div class="tl-day">STEP 2</div>
+          <div class="tl-title">收敛:聚焦个人站</div>
+          <div class="tl-detail">
+            <span class="label">关键认知</span>
+            自己都说不清楚的需求,AI 也很难帮你搭建。
+            <span class="label">行动</span>
+            把场景收窄到"个人网站搭建"。目标用户、产品定位、使用场景一项项想清楚。
+            <span class="label">结果</span>
+            把完整需求描述给 AI,重新设计架构方案——这一次 AI 终于能跟上节奏。
+          </div>
+        </div>
+
+        <div class="tl-node" data-i="2">
+          <div class="tl-dot"></div>
+          <div class="tl-day">STEP 3</div>
+          <div class="tl-title">第一版系统</div>
+          <div class="tl-detail">
+            <span class="label">整体架构</span>
+            一个完整的前后端 SaaS:知识库(上传→解析→提取→管理)+ 构建(知识调用→网站设计→代码编写→二次编辑)。
+            <span class="label">多 agent 分工</span>
+            构思 agent → 设计方案 agent → 制定执行计划 agent → 写代码的执行 agent。架构图很漂亮。
+            <span class="label">实则处处漏洞</span>
+            没一次构建出完整网站;信息展示固定、信息量稀少;流程很慢且总报错。<strong style="color:#c2410c">链路完全不可用。</strong>
+            <span class="label">复盘</span>
+            每层都在"漏斗式压缩",单向流水线没全局视角。
+          </div>
+        </div>
+
+        <div class="tl-node" data-i="3">
+          <div class="tl-dot"></div>
+          <div class="tl-day">STEP 4</div>
+          <div class="tl-title">重构架构</div>
+          <div class="tl-detail">
+            <span class="label">去中介化</span>
+            减少中间 agent 数量,让关键决策者(设计 / 写代码)直接读知识库。
+            <span class="label">结构化引用</span>
+            design plan 不再夹带文案,只标"这个 section 要展示哪几个实体的 ID"。
+            <span class="label">工具按需取数</span>
+            Code Agent 拿到 ID 后用 readEntity 自己去拉,不依赖前一个 agent 把数据喂到嘴边。
+            <span class="label">持久化设计意图</span>
+            上次构建的 design plan 落库,二次编辑时让 agent 看到"为什么当时是这样"。
+          </div>
+        </div>
+
+        <div class="tl-node" data-i="4">
+          <div class="tl-dot"></div>
+          <div class="tl-day">STEP 5</div>
+          <div class="tl-title">测试修改 bug</div>
+          <div class="tl-detail">
+            <span class="label">现实</span>
+            整个系统搭得很快,但生产可用是另一回事。
+            <span class="label">漫长过程</span>
+            后续测试遇到各种 bug——LLM 凭空编文件名、symlink 跟 webpack 三套 realpath 启发式冲突、生图 200 OK 不等于业务成功、JSON.parse 炸出 HTML 错误页……
+            <span class="label">经验</span>
+            <strong style="color:#c2410c">真正的经验都是在修 bug 的过程中总结出来的。</strong>详见踩坑总结。
+          </div>
+        </div>
+
+        <div class="tl-node" data-i="5">
+          <div class="tl-dot"></div>
+          <div class="tl-day">STEP 6</div>
+          <div class="tl-title">部署上线</div>
+          <div class="tl-detail">
+            <span class="label">新手路径</span>
+            在阿里云上租一个轻量服务器,根据 AI 指导一步步尝试部署。
+            <span class="label">上线 ≠ 完工</span>
+            生产环境会冒出环境变量配置、依赖安装、Node 版本不一致等本地永远遇不到的 bug。
+            <span class="label">已上线</span>
+            portfolioai.pdf2app.cn · 主站 SSO · 共享积分 · 埋点 · 管理后台。
+          </div>
+        </div>
+      </div>
+
+      <div class="tl-hint">↑ 点节点展开,再点收起</div>
+    </section>
+
+    <!-- ============ SLIDE 3: 产品架构 ============ -->
+    <section class="slide s3">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <span class="section-tag">产品架构</span>
+      <h2>知识库 + 构建</h2>
+      <p class="desc">两大模块、各自有工程化处理:<strong style="color:#111827">知识库</strong>把散乱文档变成 agent 能用的结构化材料;<strong style="color:#111827">构建</strong>把这些材料变成一份能跑起来、能改的网站工程。</p>
+
+      <div class="arch-grid">
+
+        <div class="arch-col kb">
+          <div class="arch-col-header">
+            <div class="arch-col-icon">KB</div>
+            <div class="arch-col-title">知识库</div>
+          </div>
+          <p class="arch-col-tagline">把素材沉淀成"可被 agent 索引、可被人追溯"的资产。</p>
+
+          <div class="arch-item">
+            <div class="arch-item-title">解析、识别、归类、互联,变成知识图</div>
+            <div class="arch-item-desc">上传一堆原始文件,提取出 7 类实体(人 / 项目 / 技能 / 公司 / 学校 / 奖项 / 出版物)和 7 类关系。每次增量都累积——素材变成可以反复复用的资产。</div>
+          </div>
+
+          <div class="arch-item">
+            <div class="arch-item-title">给 agent 设计可索引的结构</div>
+            <div class="arch-item-desc">实体清单 + 关系图 + 深度解析摘要 + 原文 chunks,通过关联和渐进式披露分层访问。agent 能快速索引到相关信息,上下文还不会爆炸。</div>
+          </div>
+
+          <div class="arch-item">
+            <div class="arch-item-title">来源完整,一切可追溯</div>
+            <div class="arch-item-desc">每条实体 / 关系都保留 source_file_id + 原文 span,网站文案的每一句话都能反查到原始出处。后续 lint、体检、用户复核都基于这条追溯链。</div>
+          </div>
+        </div>
+
+        <div class="arch-col build">
+          <div class="arch-col-header">
+            <div class="arch-col-icon">BD</div>
+            <div class="arch-col-title">构建</div>
+          </div>
+          <p class="arch-col-tagline">把结构化信息变成各种网站。本质是基于个人知识图演化出的多种产品形态。</p>
+
+          <div class="arch-item">
+            <div class="arch-item-title">多角色 agent 协作</div>
+            <div class="arch-item-desc">Design Agent 定身份和叙事(工程师向 / 设计师向、主推哪些项目);Code Agent 写组件、调 CSS、组织数据;Edit Agent 处理增量改动("把首页改成深色")。每个 agent 有自己的 system prompt 和工具集,但<strong style="color:#c2410c">共享同一张知识图</strong>。</div>
+          </div>
+
+          <div class="arch-item">
+            <div class="arch-item-title">Harness 工程保稳定运行</div>
+            <div class="arch-item-desc">Agent = Model + Harness。底层基础架构——skill 系统、工具调用协议、日志存储、记忆系统、多 provider fallback、claim-fail-clear 三态——让 agent 在出错时能恢复、能反思、能快速迭代。</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ SLIDE 4: 踩坑总结与反思 ============ -->
+    <section class="slide s4">
+      <div class="orb orb-a"></div>
+      <span class="section-tag">踩坑总结与反思</span>
+      <h2>四个问题,四个反思</h2>
+      <p class="desc">回头看,真正难的不是某一个 bug,而是这些"系统性的坑"——<strong style="color:#111827">它们决定了这个产品到底能不能稳定跑起来、能不能持续迭代。</strong></p>
+
+      <div class="q-grid">
+
+        <div class="q-card">
+          <div class="q-num">Q1</div>
+          <div class="q-title">为什么我进行了很多次架构重构?</div>
+          <div class="q-body">
+            <div class="q-point">
+              <div class="qp-head">最开始,目标定得特别大</div>
+              我想做一个 anything2website——输入任何内容,就能生成任意网站。听起来很通用,但后来我发现:<strong>MVP 一旦定得太宽,后面一定会疯狂重构。</strong>
+            </div>
+            <div class="q-point">
+              <div class="qp-head">AI 很快,需求边界不清就崩</div>
+              AI 能很快帮你把 demo 搭出来,但如果需求边界不清晰,架构会越来越混乱,后面全是补坑。
+              <div class="qp-arrow">→ <strong>不要让 AI 直接重塑需求。MVP 一次只解决一个用户问题,只体现一个核心差异。先聚焦,再扩展。</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-num">Q2</div>
+          <div class="q-title">为什么我会陷入漫长的测试和 bug 修复?</div>
+          <div class="q-body">
+            <div class="q-point">
+              <div class="qp-head">像在"剥洋葱"</div>
+              中间有一段时间,我修掉一个 bug,下一层 bug 又冒出来——问题好像永远修不完。后来才意识到:<strong>很多时候不是 Agent 写错了代码,而是底层架构本身有问题。</strong>
+            </div>
+            <div class="q-point">
+              <div class="qp-head">解法:可观察 + 自反思</div>
+              第一,把整个过程做成"可观察"的——所有 Agent 的输入输出、工具调用、trace、日志全部记录下来。第二,让模型基于这些日志自己反思、自修复。
+              <div class="qp-arrow">→ <strong>可观察性不是调试工具,而是 AI 工程稳定性的前提。</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-num">Q3</div>
+          <div class="q-title">为什么我的 Multi-Agent 流水线失败了?</div>
+          <div class="q-body">
+            <div class="q-point">
+              <div class="qp-head">每一层 Agent 都在"压缩信息"</div>
+              一开始设计了一整套流水线:构思 Agent → 设计 Agent → 编码 Agent → 编辑 Agent。听起来很合理。但每一层都在<strong>压缩信息</strong>——上一层总结后传给下一层,下一层再总结,真正重要的信息越来越少。这是典型的 Agent 上下文工程问题。
+            </div>
+            <div class="q-point">
+              <div class="qp-head">解法:不给总结,给索引</div>
+              不给 Agent"总结后的内容",而是给它:<strong>索引清单 / 检索说明 / spec 文档</strong>。让它自己重新检索知识。
+              <div class="qp-arrow">→ <strong>不要让 Agent 的上下文承担长期记忆。要让它按需检索。</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-num">Q4</div>
+          <div class="q-title">灵活和稳定,怎么平衡?</div>
+          <div class="q-body">
+            <div class="q-point">
+              <div class="qp-head">两个极端都不行</div>
+              完全交给 Agent 自由生成 → 网站很灵活,但也会非常不稳定。把 schema / 格式 / 语法全部锁死 → 它又会变成一个"<strong>填空题生成器</strong>",没有创造力。
+            </div>
+            <div class="q-point">
+              <div class="qp-head">软约束 + 硬约束分层</div>
+              <strong>硬约束</strong>负责兜底:保证网站能正常运行、结构合法、不报错。<strong>软约束</strong>负责灵活性:风格、section、内容组织、网站表达。
+              <div class="qp-arrow">→ <strong>越底层的约束越固定,越接近内容层的部分越灵活。</strong></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Nav -->
+<nav class="nav">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous">‹</button>
+  <div class="nav-dots" id="dots"></div>
+  <button class="nav-btn" id="nextBtn" aria-label="Next">›</button>
+  <span class="nav-meta" id="meta">1 / 4</span>
+</nav>
+
+<script>
+(() => {
+  const SLIDES = 4;
+  const track = document.getElementById('track');
+  const dotsContainer = document.getElementById('dots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const meta = document.getElementById('meta');
+  let current = 0;
+
+  // Build dots
+  for (let i = 0; i < SLIDES; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => go(i));
+    dotsContainer.appendChild(dot);
+  }
+
+  function go(i) {
+    if (i < 0 || i >= SLIDES) return;
+    current = i;
+    track.style.transform = `translateX(-${i * 100}vw)`;
+    document.querySelectorAll('.dot').forEach((d, j) => d.classList.toggle('active', j === i));
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === SLIDES - 1;
+    meta.textContent = `${i + 1} / ${SLIDES}`;
+  }
+
+  prevBtn.addEventListener('click', () => go(current - 1));
+  nextBtn.addEventListener('click', () => go(current + 1));
+
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp')                { e.preventDefault(); go(current - 1); }
+    else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // Touch swipe (mobile)
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 60) {
+      if (dx < 0) go(current + 1);
+      else go(current - 1);
+    }
+  }, { passive: true });
+
+  // Timeline node expansion (slide 2)
+  document.querySelectorAll('.tl-node').forEach((n) => {
+    n.addEventListener('click', () => {
+      const wasExpanded = n.classList.contains('expanded');
+      document.querySelectorAll('.tl-node.expanded').forEach((x) => x.classList.remove('expanded'));
+      if (!wasExpanded) n.classList.add('expanded');
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

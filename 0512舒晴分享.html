@@ -1,0 +1,1668 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>vibe 小白上岗记 · 当运营开始 vibe</title>
+  <style>
+    :root {
+      --paper: #F5EDDF;
+      --paper-2: #FAF4E8;
+      --paper-3: #FBF7EC;
+      --ink: #2A1F1A;
+      --ink-soft: #4A3C30;
+      --muted: rgba(60, 46, 38, 0.62);
+      --line: rgba(60, 46, 38, 0.14);
+      --gold: #B8860B;
+      --gold-soft: #E8D9B8;
+      --gold-bg: rgba(184, 134, 11, 0.08);
+      --coral: #C26A3D;
+      --tape: #C9A96E;
+      --serif: "Songti SC", "STSong", "Source Han Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --shadow: 0 22px 60px rgba(60, 46, 38, 0.16);
+      --shadow-soft: 0 8px 24px rgba(60, 46, 38, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(184, 134, 11, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 60%, rgba(184, 134, 11, 0.04) 0%, transparent 50%);
+      font-family: var(--sans);
+      line-height: 1.75;
+    }
+
+    /* ============================================
+       OPENING · 全屏开场（4 个月前的我）
+       ============================================ */
+    .opening {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr);
+      gap: 56px;
+      align-items: center;
+      padding: 56px clamp(32px, 6vw, 96px);
+      position: relative;
+      background:
+        linear-gradient(180deg, var(--paper-3) 0%, var(--paper) 100%);
+    }
+
+    .opening::before {
+      content: "";
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 80px;
+      height: 18px;
+      background: var(--tape);
+      opacity: 0.5;
+      border-radius: 2px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .opening h1 {
+      font-family: var(--serif);
+      margin: 0;
+      font-size: clamp(48px, 6vw, 84px);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+
+    .opening h1 .small-line {
+      display: block;
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 600;
+      color: var(--gold);
+      font-style: italic;
+      margin-bottom: 16px;
+      font-family: var(--serif);
+    }
+
+    .opening .lead {
+      font-family: var(--serif);
+      max-width: 620px;
+      margin: 32px 0 0;
+      font-size: clamp(18px, 1.7vw, 22px);
+      line-height: 1.85;
+      color: var(--ink-soft);
+    }
+
+    .opening .lead p { margin: 0 0 16px; }
+    .opening .lead p:last-child { margin-bottom: 0; }
+
+    .opening .lead em {
+      color: var(--gold);
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    .opening-meta {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--gold);
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .opening-meta strong {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    /* 右侧的产出物拼图 */
+    .opening-collage {
+      position: relative;
+      height: 600px;
+    }
+
+    .collage-card {
+      position: absolute;
+      background: var(--paper-2);
+      box-shadow: var(--shadow);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .collage-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .collage-card.c1 {
+      top: 20px;
+      left: 0;
+      width: 60%;
+      aspect-ratio: 4/5;
+      transform: rotate(-3deg);
+      z-index: 3;
+    }
+    .collage-card.c2 {
+      top: 80px;
+      right: 0;
+      width: 50%;
+      aspect-ratio: 4/3;
+      transform: rotate(2deg);
+      z-index: 2;
+    }
+    .collage-card.c3 {
+      bottom: 60px;
+      left: 80px;
+      width: 50%;
+      aspect-ratio: 1/1;
+      transform: rotate(-2deg);
+      z-index: 4;
+    }
+    .collage-card.c4 {
+      bottom: 0;
+      right: 60px;
+      width: 45%;
+      aspect-ratio: 3/4;
+      transform: rotate(4deg);
+      z-index: 1;
+    }
+    .collage-card .label {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(43, 31, 26, 0.85);
+      color: var(--paper);
+      padding: 4px 10px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      border-radius: 2px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* ============================================
+       CASE · 通用样式
+       ============================================ */
+    .case-page {
+      min-height: 100vh;
+      padding: 80px clamp(32px, 5vw, 96px) 120px;
+      position: relative;
+    }
+
+    .case-page.bg-paper {
+      background: var(--paper);
+    }
+    .case-page.bg-paper-2 {
+      background: var(--paper-2);
+    }
+
+    .case-header {
+      max-width: 1200px;
+      margin: 0 auto 56px;
+    }
+
+    .case-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--sans);
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+    .case-tag::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 4px rgba(184, 134, 11, 0.18);
+    }
+    .case-tag .sep {
+      color: var(--line);
+      letter-spacing: 0;
+    }
+
+    .case-page h2 {
+      font-family: var(--serif);
+      margin: 0;
+      font-size: clamp(40px, 5vw, 64px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      max-width: 900px;
+    }
+
+    .case-page .case-sub {
+      font-family: var(--serif);
+      margin: 18px 0 0;
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.55;
+      font-style: italic;
+      color: var(--ink-soft);
+      max-width: 760px;
+    }
+
+    /* hero image with collage feel */
+    .case-hero {
+      max-width: 1200px;
+      margin: 0 auto 64px;
+      position: relative;
+    }
+
+    .case-hero img {
+      width: 100%;
+      max-height: 540px;
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      display: block;
+    }
+
+    .case-hero::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 32px;
+      width: 80px;
+      height: 16px;
+      background: var(--tape);
+      opacity: 0.45;
+      border-radius: 2px;
+      transform: rotate(-2deg);
+      z-index: 2;
+    }
+
+    /* ============================================
+       Number Strip · 3 个数字卡片
+       ============================================ */
+    .strip {
+      max-width: 1200px;
+      margin: 0 auto 64px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .stat {
+      padding: 28px 28px 24px;
+      background: var(--paper-2);
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      transition: transform 0.3s;
+    }
+    .stat:hover { transform: translateY(-4px); }
+
+    .stat-num {
+      font-family: var(--serif);
+      display: block;
+      font-size: 56px;
+      line-height: 1;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .stat-label {
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+
+    /* ============================================
+       Body content prose
+       ============================================ */
+    .prose-block {
+      max-width: 760px;
+      margin: 0 auto 56px;
+    }
+
+    .prose-block p {
+      font-family: var(--serif);
+      font-size: clamp(18px, 1.5vw, 20px);
+      line-height: 1.95;
+      color: var(--ink-soft);
+      margin: 0 0 22px;
+    }
+
+    .prose-block p:last-child { margin-bottom: 0; }
+
+    .prose-block em {
+      color: var(--gold);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .prose-block strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Section title 装饰条 */
+    .section-title {
+      max-width: 1200px;
+      margin: 80px auto 32px;
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+    .section-title::before {
+      content: "";
+      width: 8px;
+      height: 56px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--gold), var(--coral));
+    }
+    .section-title h3 {
+      font-family: var(--serif);
+      margin: 0;
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* 三步法 step */
+    .steps {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+      gap: 48px;
+      align-items: start;
+      margin-bottom: 80px;
+      padding-bottom: 56px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .step-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .step-item .step-meta {
+      position: sticky;
+      top: 80px;
+    }
+
+    .step-num {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 16px;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    .step-item h4 {
+      font-family: var(--serif);
+      margin: 0 0 24px;
+      font-size: clamp(24px, 2.4vw, 32px);
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .step-item p {
+      font-family: var(--serif);
+      margin: 0 0 18px;
+      font-size: clamp(17px, 1.4vw, 19px);
+      line-height: 1.9;
+      color: var(--ink-soft);
+    }
+
+    .step-item p:last-child { margin-bottom: 0; }
+
+    .step-item img {
+      width: 100%;
+      border-radius: 4px;
+      box-shadow: var(--shadow-soft);
+      transform: rotate(-0.5deg);
+      transition: transform 0.3s;
+    }
+    .step-item:nth-child(even) img {
+      transform: rotate(0.5deg);
+    }
+    .step-item img:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+
+    /* 对比图 before/after */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .compare figure { margin: 0; }
+    .compare img {
+      width: 100%;
+      transform: rotate(-1deg);
+    }
+    .compare figure:nth-child(2) img { transform: rotate(1deg); }
+    .compare figcaption {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* ============================================
+       Output 产出物
+       ============================================ */
+    .output-banner {
+      max-width: 1200px;
+      margin: 80px auto 0;
+      padding: 56px clamp(32px, 5vw, 80px);
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 6px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 0.95fr);
+      gap: 56px;
+      align-items: center;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+
+    .output-banner::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(2deg);
+      width: 100px;
+      height: 16px;
+      background: var(--tape);
+      opacity: 0.5;
+      border-radius: 2px;
+    }
+
+    .output-tag {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .output-banner h3 {
+      font-family: var(--serif);
+      margin: 0 0 16px;
+      font-size: clamp(28px, 3vw, 38px);
+      line-height: 1.25;
+      color: var(--paper);
+      font-weight: 800;
+    }
+
+    .output-banner p {
+      font-family: var(--serif);
+      margin: 0 0 24px;
+      color: rgba(245, 237, 223, 0.78);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .output-banner .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: var(--gold);
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .output-banner .link-btn::after { content: " →"; }
+
+    .output-banner img {
+      width: 100%;
+      border-radius: 4px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+    }
+
+    /* ============================================
+       Closing Quote · 收尾大字引用
+       ============================================ */
+    .closing-quote {
+      max-width: 900px;
+      margin: 96px auto 0;
+      padding: 56px clamp(28px, 4vw, 64px);
+      background: var(--gold-soft);
+      border-radius: 6px;
+      position: relative;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .closing-quote::before {
+      content: "\201C";
+      position: absolute;
+      top: -28px;
+      left: 32px;
+      font-family: var(--serif);
+      font-size: 140px;
+      line-height: 1;
+      color: var(--gold);
+    }
+
+    .closing-quote .qt-tag {
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .closing-quote p {
+      font-family: var(--serif);
+      margin: 0 0 18px;
+      font-size: clamp(20px, 2.2vw, 26px);
+      line-height: 1.7;
+      color: var(--ink);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .closing-quote p:last-child { margin-bottom: 0; }
+
+    .closing-quote em {
+      color: var(--coral);
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    /* ============================================
+       Placeholder cases
+       ============================================ */
+    .placeholder {
+      min-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 80px 32px;
+      opacity: 0.45;
+      border-top: 1px dashed var(--line);
+    }
+    .placeholder .ph-eyebrow {
+      font-family: var(--sans);
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .placeholder h2 {
+      font-family: var(--serif);
+      margin: 0 0 8px;
+      font-size: 40px;
+      color: var(--ink);
+    }
+    .placeholder .ph-sub {
+      font-family: var(--serif);
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    /* ============================================
+       Responsive
+       ============================================ */
+    @media (max-width: 980px) {
+      .opening,
+      .step-item,
+      .output-banner {
+        grid-template-columns: 1fr;
+      }
+      .strip {
+        grid-template-columns: 1fr;
+      }
+      .opening-collage {
+        height: 400px;
+        margin-top: 32px;
+      }
+      .step-item .step-meta {
+        position: static;
+      }
+    }
+
+    /* ============================================
+       案例 2 局部覆盖：手机竖屏截图 500×900，
+       限制最大宽度避免拉伸失真
+       ============================================ */
+    #case-2 .case-hero {
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(31, 74, 36, 0.05) 0%, rgba(74, 120, 166, 0.05) 100%);
+      padding: 32px 0;
+      border-radius: 8px;
+    }
+    #case-2 .case-hero img {
+      width: auto;
+      max-width: 320px;
+      max-height: 580px;
+      object-fit: contain;
+      border: 8px solid #101813;
+      border-radius: 24px;
+      box-shadow: 0 22px 60px rgba(23, 33, 26, 0.18);
+      transform: none;
+    }
+    #case-2 .step-item img {
+      max-width: 280px;
+      max-height: 500px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border: 6px solid #101813;
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+    #case-2 .output-banner img {
+      max-width: 280px;
+      max-height: 500px;
+      object-fit: contain;
+      border: 6px solid #101813;
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+      margin: 0 auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================
+       OPENING · 4 个月前的我
+       ============================================ -->
+  <section class="opening">
+    <div>
+      <div class="eyebrow">PDF2APP · 产品运营开放日 · 2026.05.12</div>
+
+      <h1>
+        <span class="small-line">2026 年 1 月底</span>
+        领导让我<br>把 pdf2skills 用起来
+      </h1>
+
+      <div class="lead">
+        <p>那时候，skills 是什么、vibe coding 怎么用，<em>我还都没搞清楚</em>。</p>
+        <p>我半懵地接住了。<br>从这个起点开始，4 个月里我在运营路上 vibe 出了一些东西。</p>
+      </div>
+
+      <div class="opening-meta">
+        <div>
+          <strong>舒晴（Grace）</strong>
+          分享人
+        </div>
+        <div>
+          <strong>15–20 min</strong>
+          6 个案例
+        </div>
+        <div>
+          <strong>vibe 小白上岗记</strong>
+          当运营开始 vibe
+        </div>
+      </div>
+    </div>
+
+    <div class="opening-collage" aria-label="4 个月里 vibe 出来的几样东西">
+      <div class="collage-card c1">
+        <img src="../03_素材/案例1_麻衣神相/原文配图/img_01.jpg" alt="麻衣神相 H5">
+        <div class="label">麻衣神相 · 1月</div>
+      </div>
+      <div class="collage-card c2">
+        <img src="../03_素材/案例2_魔法森林/截图_演讲用/01_开屏_钥匙.png" alt="魔法森林开屏">
+        <div class="label">魔法森林 · 3月</div>
+      </div>
+      <div class="collage-card c3">
+        <img src="../03_素材/案例3_读书日/截图_演讲用/01_官网总截图_6个样品站.png" alt="读书日 6 个作家站">
+        <div class="label">读书日 · 4月</div>
+      </div>
+      <div class="collage-card c4">
+        <img src="../03_素材/案例4_MBTI/截图_演讲用/投票页.png" alt="XBTI 投票页">
+        <div class="label">XBTI 大赛 · 5月</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       OVERVIEW · 总起页（4 个月 / 6 件事 / 半径扩大）
+       ============================================ -->
+  <section class="case-page bg-paper" id="overview" style="padding-top: 80px;">
+
+    <div class="case-header" style="text-align: center; max-width: 900px; margin: 0 auto 56px;">
+      <div class="case-tag" style="justify-content: center;">
+        Overview <span class="sep">/</span> 4 个月 <span class="sep">/</span> 6 件事
+      </div>
+      <h2 style="margin: 0 auto;">从给自己玩，<br>到反推产品——<em style="color: var(--gold); font-style: italic;">半径越扩越大</em></h2>
+      <p class="case-sub" style="margin: 18px auto 0;">下面这 6 件事，是 4 个月里我在运营路上 vibe 出来的</p>
+    </div>
+
+    <!-- 路径图 5 阶段 -->
+    <div style="max-width: 1200px; margin: 0 auto 72px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: center;">
+      <div style="text-align: center; padding: 20px 12px; background: var(--paper-2); border-radius: 6px; border: 1px solid var(--line); position: relative;">
+        <div style="font-family: var(--serif); font-size: 28px; color: var(--gold); font-weight: 900; margin-bottom: 6px;">①</div>
+        <div style="font-family: var(--serif); font-weight: 700; font-size: 15px;">给自己玩</div>
+        <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">被动接任务</div>
+      </div>
+      <div style="text-align: center; padding: 20px 12px; background: var(--paper-2); border-radius: 6px; border: 1px solid var(--line);">
+        <div style="font-family: var(--serif); font-size: 28px; color: var(--gold); font-weight: 900; margin-bottom: 6px;">②</div>
+        <div style="font-family: var(--serif); font-weight: 700; font-size: 15px;">给用户玩</div>
+        <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">主动设计</div>
+      </div>
+      <div style="text-align: center; padding: 20px 12px; background: var(--paper-2); border-radius: 6px; border: 1px solid var(--line);">
+        <div style="font-family: var(--serif); font-size: 28px; color: var(--gold); font-weight: 900; margin-bottom: 6px;">③</div>
+        <div style="font-family: var(--serif); font-weight: 700; font-size: 15px;">整套活动</div>
+        <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">主动整套发起</div>
+      </div>
+      <div style="text-align: center; padding: 20px 12px; background: var(--paper-2); border-radius: 6px; border: 1px solid var(--line);">
+        <div style="font-family: var(--serif); font-size: 28px; color: var(--gold); font-weight: 900; margin-bottom: 6px;">④</div>
+        <div style="font-family: var(--serif); font-weight: 700; font-size: 15px;">给团队用</div>
+        <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">主动造工具</div>
+      </div>
+      <div style="text-align: center; padding: 20px 12px; background: var(--ink); color: var(--paper); border-radius: 6px; border: 1px solid var(--gold);">
+        <div style="font-family: var(--serif); font-size: 28px; color: var(--gold); font-weight: 900; margin-bottom: 6px;">⑤</div>
+        <div style="font-family: var(--serif); font-weight: 700; font-size: 15px;">反推产品</div>
+        <div style="font-size: 12px; color: rgba(245,237,223,0.65); margin-top: 4px;">主动改产品</div>
+      </div>
+    </div>
+
+    <!-- 6 案例缩略卡片 -->
+    <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+
+      <a href="#case-1" style="text-decoration: none; color: inherit; background: var(--paper-2); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-soft); border: 1px solid var(--line); display: block; transition: transform 0.2s;">
+        <div style="aspect-ratio: 4/3; overflow: hidden; background: var(--paper);">
+          <img src="../03_素材/案例1_麻衣神相/原文配图/img_01.jpg" alt="麻衣神相" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div style="padding: 18px 20px;">
+          <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">CASE 01 · 1.5 MIN</div>
+          <div style="font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; margin-bottom: 6px;">麻衣神相 H5</div>
+          <div style="font-family: var(--serif); font-size: 14px; color: var(--muted); line-height: 1.5;">用一本古书做个理想伴侣推算器</div>
+        </div>
+      </a>
+
+      <a href="#case-2" style="text-decoration: none; color: inherit; background: var(--paper-2); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-soft); border: 1px solid var(--line); display: block;">
+        <div style="aspect-ratio: 4/3; overflow: hidden; background: #1f4a24; display: flex; align-items: center; justify-content: center;">
+          <img src="../03_素材/案例2_魔法森林/截图_演讲用/01_开屏_钥匙.png" alt="魔法森林" style="max-width: 60%; max-height: 90%; object-fit: contain;">
+        </div>
+        <div style="padding: 18px 20px;">
+          <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">CASE 02 · 3 MIN</div>
+          <div style="font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; margin-bottom: 6px;">魔法森林寻宝</div>
+          <div style="font-family: var(--serif); font-size: 14px; color: var(--muted); line-height: 1.5;">22 页指南改成 5 关闯关</div>
+        </div>
+      </a>
+
+      <a href="#case-3" style="text-decoration: none; color: inherit; background: var(--paper-2); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-soft); border: 1px solid var(--line); display: block;">
+        <div style="aspect-ratio: 4/3; overflow: hidden; background: var(--paper);">
+          <img src="../03_素材/案例3_读书日/截图_演讲用/01_官网总截图_6个样品站.png" alt="读书日" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div style="padding: 18px 20px;">
+          <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">CASE 03 · 3 MIN</div>
+          <div style="font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; margin-bottom: 6px;">读书日 · 个人网站</div>
+          <div style="font-family: var(--serif); font-size: 14px; color: var(--muted); line-height: 1.5;">给 6 位作家做 2026 个人站</div>
+        </div>
+      </a>
+
+      <a href="#case-4" style="text-decoration: none; color: inherit; background: var(--paper-2); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-soft); border: 1px solid var(--line); display: block;">
+        <div style="aspect-ratio: 4/3; overflow: hidden; background: var(--paper);">
+          <img src="../03_素材/案例4_MBTI/截图_演讲用/投票页.png" alt="MBTI 投票" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div style="padding: 18px 20px;">
+          <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">CASE 04 · 2 MIN</div>
+          <div style="font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; margin-bottom: 6px;">XBTI 创作大赛</div>
+          <div style="font-family: var(--serif); font-size: 14px; color: var(--muted); line-height: 1.5;">3 天上线一整套活动</div>
+        </div>
+      </a>
+
+      <a href="#case-5" style="text-decoration: none; color: inherit; background: var(--paper-2); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-soft); border: 1px solid var(--line); display: block;">
+        <div style="aspect-ratio: 4/3; overflow: hidden; background: var(--paper);">
+          <img src="../03_素材/案例5_app体验工作台/截图_演讲用/dashboard 主页面.png" alt="app 工作台" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div style="padding: 18px 20px;">
+          <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">CASE 05 · 3 MIN</div>
+          <div style="font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; margin-bottom: 6px;">app 体验工作台</div>
+          <div style="font-family: var(--serif); font-size: 14px; color: var(--muted); line-height: 1.5;">不再依赖 xlsx 和飞书群</div>
+        </div>
+      </a>
+
+      <a href="#case-6" style="text-decoration: none; color: inherit; background: var(--paper-2); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-soft); border: 1px solid var(--line); display: block;">
+        <div style="aspect-ratio: 4/3; overflow: hidden; background: var(--paper);">
+          <img src="../03_素材/案例6_积分系统/截图_演讲用/互动 prd.png" alt="积分系统" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div style="padding: 18px 20px;">
+          <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px;">CASE 06 · 2.5 MIN</div>
+          <div style="font-family: var(--serif); font-weight: 700; font-size: 18px; line-height: 1.3; margin-bottom: 6px;">积分系统方案</div>
+          <div style="font-family: var(--serif); font-size: 14px; color: var(--muted); line-height: 1.5;">从 0 推到 1 的产品方案</div>
+        </div>
+      </a>
+
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       CASE 01 · 麻衣神相
+       ============================================ -->
+  <section class="case-page bg-paper-2" id="case-1">
+
+    <div class="case-header">
+      <div class="case-tag">
+        Case 01 <span class="sep">/</span> 给自己玩 <span class="sep">/</span> 1.5 min
+      </div>
+      <h2>第一次用 pdf2skills，<br>我把一本古书做成了"理想伴侣推算器"</h2>
+      <p class="case-sub">用一本书的视角，反过来捏出你想要的那张脸。</p>
+    </div>
+
+    <div class="case-hero">
+      <img src="../03_素材/案例1_麻衣神相/原文配图/img_01.jpg" alt="麻衣神相视觉海报">
+    </div>
+
+    <!-- 三个数字 -->
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-num">97</span>
+        <span class="stat-label">从《麻衣神相真本》提取出的 skills 数</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">一段话</span>
+        <span class="stat-label">给 Claude 的指令长度</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">半个下午</span>
+        <span class="stat-label">最初版本交付时间</span>
+      </div>
+    </div>
+
+    <!-- 灵感（精简但保留） -->
+    <div class="section-title">
+      <h3>那阵子我在想的一件事</h3>
+    </div>
+
+    <div class="prose-block">
+      <p>和朋友聊起伴侣，我们总用 "<em>有事业心、温柔、浪漫……</em>" 这一堆词，怎么说都说不完。</p>
+      <p>那时候我翻到《麻衣神相真本》——古人把性格和面相的对应关系写成了一套规则。</p>
+      <p>我想换个方向：<em>让我自己描述出来的样子，反过来推出一张脸。</em></p>
+    </div>
+
+    <!-- 三步法 -->
+    <div class="section-title">
+      <h3>三步把它做出来</h3>
+    </div>
+
+    <div class="steps">
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第一步 —</div>
+          <h4>把书变成 AI 能用的东西</h4>
+          <p>pdf2skills 把整本书结构化，<strong>提取出 97 个 skills</strong>——面相、五官、掌纹、气色……</p>
+        </div>
+        <div>
+          <img src="../03_素材/案例1_麻衣神相/原文配图/img_13.jpg" alt="97 个 skills">
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第二步 —</div>
+          <h4>一段话喂给 Claude</h4>
+          <p>它就自己开始干活了——加性别选择、人设模板、特征分类、推算过程展示。<em>我没写一行代码。</em></p>
+        </div>
+        <div>
+          <img src="../03_素材/案例1_麻衣神相/原文配图/img_07.jpg" alt="APP 首页">
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第三步 —</div>
+          <h4>慢慢调</h4>
+          <p>第一版的特征页像填体检表。改了几轮，拆成卡片 + emoji。还顺手让 AI 学会处理"<em>又温柔又果断</em>"这种特质冲突。</p>
+        </div>
+        <div>
+          <div class="compare">
+            <figure>
+              <img src="../03_素材/案例1_麻衣神相/原文配图/img_10.jpg" alt="迭代前">
+              <figcaption>before</figcaption>
+            </figure>
+            <figure>
+              <img src="../03_素材/案例1_麻衣神相/原文配图/img_11.jpg" alt="迭代后">
+              <figcaption>after</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- 产出物 banner -->
+    <div class="output-banner">
+      <div>
+        <div class="output-tag">最后做出来</div>
+        <h3>《麻衣相法》→ 理想伴侣面相推算器</h3>
+        <p>12 种人设模板 × 8 个维度 × AI 推算面相，附深度解析和「需要注意的挑战」。</p>
+        <a class="link-btn" href="http://skills2app5.memect.cn/" target="_blank" rel="noreferrer">体验链接</a>
+      </div>
+      <img src="../03_素材/案例1_麻衣神相/原文配图/img_06.jpg" alt="AI 推算的脸">
+    </div>
+
+    <!-- 收尾金句 -->
+    <div class="closing-quote">
+      <div class="qt-tag">一个"文科生"的内心 OS</div>
+      <p>以前哪怕这样一个小白级的应用，<br>也要好几个角色、好几个步骤、好几轮排期。</p>
+      <p>现在 <em>一个 vibe 工具 + 一个 skills 包</em>，<br>半个下午就够了。</p>
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       Placeholder · 后续案例
+       ============================================ -->
+  <!-- ============================================
+       CASE 02 · 魔法森林寻宝
+       ============================================ -->
+  <section class="case-page bg-paper" id="case-2">
+
+    <div class="case-header">
+      <div class="case-tag">
+        Case 02 <span class="sep">/</span> 给用户玩 <span class="sep">/</span> 3 min
+      </div>
+      <h2>把 22 页操作指南，<br>改成了一个能闯关的 H5</h2>
+      <p class="case-sub">让新用户不读说明书，跟着金币、钥匙、地图、指南针走完五关。</p>
+    </div>
+
+    <div class="case-hero">
+      <img src="../03_素材/案例2_魔法森林/截图_演讲用/01_开屏_钥匙.png" alt="魔法森林开屏">
+    </div>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-num">22 页</span>
+        <span class="stat-label">原始操作指南</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">5 关</span>
+        <span class="stat-label">压成必须走完的关键动作</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">1 个链接</span>
+        <span class="stat-label">单文件 H5 发群里就能用</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h3>问题不是"没人感兴趣"，是"进来后第一步走不动"</h3>
+    </div>
+
+    <div class="prose-block">
+      <p>产品上线一个月时，有用户主动想帮我们做一次宣传。这当然是好事，但马上带来一个现实问题——</p>
+      <p>宣传之后会进来一批新用户，他们被"把一本书变成 APP"吸引，但很多人并没有 AI 产品的使用经验。<em>进来之后，不知道第一步怎么走。</em></p>
+      <p>我们手里有一份很完整的操作指南，二十多页。但新用户第一眼看到的如果是二十多页说明书，热情会被术语磨掉。</p>
+    </div>
+
+    <div class="section-title">
+      <h3>三步把说明书改成游戏</h3>
+    </div>
+
+    <div class="steps">
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第一步 —</div>
+          <h4>拆指南</h4>
+          <p>把 22 页操作文档，压成必须走完的<strong>五个关键动作</strong>：理解平台 / 注册 / 上传 PDF / 看 Skills / Build APP。</p>
+        </div>
+        <div>
+          <img src="../03_素材/案例2_魔法森林/截图_演讲用/01_开屏_钥匙.png" alt="开屏 · 钥匙与寻宝规则">
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第二步 —</div>
+          <h4>游戏化承接</h4>
+          <p>每关结束发金币，关键节点给钥匙、地图、指南针。<em>用户在游戏里，顺手就把产品理解了。</em></p>
+        </div>
+        <div>
+          <img src="../03_素材/案例2_魔法森林/截图_演讲用/02_关卡4_BuildApp.png" alt="关卡4 · 查看 Skills 并构建 APP">
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第三步 —</div>
+          <h4>上线就用</h4>
+          <p>做成单文件 H5，发到内测群里就能打开。后来在产品早期一段时间，<strong>作为通用用户指南使用</strong>。</p>
+        </div>
+        <div>
+          <img src="../03_素材/案例2_魔法森林/截图_演讲用/03_最终页_完成探索.png" alt="最终页 · 完成探索">
+        </div>
+      </article>
+
+    </div>
+
+    <div class="output-banner">
+      <div>
+        <div class="output-tag">最后做出来</div>
+        <h3>魔法森林寻宝 · 单文件 H5</h3>
+        <p>群里反复要解释的"按钮是干啥 / 报错是不是失败 / 链接怎么分享"，被拆进了一个用户愿意走完的流程里。</p>
+        <a class="link-btn" href="https://deploy-tau-two.vercel.app/" target="_blank" rel="noreferrer">线上体验</a>
+      </div>
+      <img src="../03_素材/案例2_魔法森林/截图_演讲用/02_关卡4_BuildApp.png" alt="魔法森林关卡">
+    </div>
+
+    <div class="closing-quote">
+      <div class="qt-tag">这一刻我意识到</div>
+      <p>运营不只是把说明写清楚，<br>还可以把<em>用户第一步</em>做成一个轻量产品。</p>
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       CASE 03 · 个人网站读书日
+       ============================================ -->
+  <section class="case-page bg-paper-2" id="case-3">
+
+    <div class="case-header">
+      <div class="case-tag">
+        Case 03 <span class="sep">/</span> 给整个运营活动 <span class="sep">/</span> 3 min
+      </div>
+      <h2>一个读书日活动，<br>AI 帮我搭出了 6 个作家的个人站</h2>
+      <p class="case-sub">方案是 AI 出的，资料是 AI 搜的，配图是 AI 排的——我负责判断、选择、发布。</p>
+    </div>
+
+    <div class="case-hero">
+      <img src="../03_素材/案例3_读书日/截图_演讲用/01_官网总截图_6个样品站.png" alt="6 个作家个人站">
+    </div>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-num">6 个</span>
+        <span class="stat-label">作家/经典人物个人站</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">13 张</span>
+        <span class="stat-label">小红书宣发图</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">1 整套</span>
+        <span class="stat-label">推文 + 群话术 + 配图打包</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h3>那阵子我在想的一件事</h3>
+    </div>
+
+    <div class="prose-block">
+      <p>4 月 23 日世界读书日前后，只发一篇"今天适合读书"的推文，好像有点浪费。</p>
+      <p>我们手里刚好有 PortfolioAI 这个个人建站工具——用户上传简历、作品、链接，就能生成一个带 AI 分身的个人网站。</p>
+      <p>那能不能反过来，<em>让这个产品本身变成读书日内容：给作家和经典人物，做一份 2026 年的个人站。</em></p>
+    </div>
+
+    <div class="section-title">
+      <h3>三步跑出来</h3>
+    </div>
+
+    <div class="steps">
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第一步 —</div>
+          <h4>AI 帮我出方案</h4>
+          <p>让 Kimi 和 Gemini 各出一套读书日运营方案，再让 AI 帮我对比——哪个更适合当天快速执行，哪个更有传播钩子。</p>
+        </div>
+        <div>
+          <img src="../03_素材/案例3_读书日/截图_演讲用/02_创建网站对话页_工具流程.png" alt="AI 创建网站工具流程">
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第二步 —</div>
+          <h4>AI 帮我搭人物池 + 写每个人的档案</h4>
+          <p>它整理出 24 位作家、19 位经典人物，按受众、时代、风格分类。每挑一个，再帮我去搜资料、整理金句、辟假名言——<em>把一个人物写成一份可建站的"档案"。</em></p>
+        </div>
+        <div>
+          <!-- 伪文件树 + 档案.md 摘录 -->
+          <div style="display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 18px; margin-bottom: 20px;">
+            <!-- 左侧：文件树 -->
+            <div style="background: var(--ink); color: var(--paper); padding: 20px 22px; border-radius: 6px; font-family: 'SF Mono', 'JetBrains Mono', Menlo, monospace; font-size: 13px; line-height: 1.7; box-shadow: var(--shadow-soft);">
+              <div style="color: var(--gold); margin-bottom: 10px; font-size: 11px; letter-spacing: 0.15em;">📂 读书日主题运营/</div>
+              <div style="color: rgba(245,237,223,0.92);">├─ 📄 <span style="color: var(--gold-soft);">候选人物池.md</span>  <span style="color: rgba(245,237,223,0.5);">// 24 作家 + 19 经典</span></div>
+              <div style="color: rgba(245,237,223,0.92);">├─ 📄 方案对比与取舍.md</div>
+              <div style="color: rgba(245,237,223,0.92);">├─ 📁 01_作家样品站/</div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  ├─ 📁 司马迁/</div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  │  ├─ 📁 images/  <span style="color: rgba(245,237,223,0.5);">// 5 张公版图</span></div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  │  └─ 📄 <span style="color: var(--gold-soft);">档案.md</span>  <span style="color: rgba(245,237,223,0.5);">// 维基核对版</span></div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  ├─ 📁 鲁迅/  <span style="color: rgba(245,237,223,0.5);">// 5 条假名言辟谣</span></div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  ├─ 📁 史铁生/</div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  └─ 📁 刘慈欣/</div>
+              <div style="color: rgba(245,237,223,0.92);">├─ 📁 02_人物样品站/</div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  ├─ 📁 福尔摩斯/  <span style="color: rgba(245,237,223,0.5);">// Sidney Paget 原画</span></div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  ├─ 📁 阿加莎克里斯蒂/</div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  ├─ 📁 孙悟空/  <span style="color: rgba(245,237,223,0.5);">// 2026 求职简历风</span></div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">│  └─ 📁 甄嬛/</div>
+              <div style="color: rgba(245,237,223,0.92);">└─ 📁 03_宣发素材/</div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">   ├─ 📁 小红书/  <span style="color: rgba(245,237,223,0.5);">// 配图生成器</span></div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">   ├─ 📁 内测群话术/</div>
+              <div style="color: rgba(245,237,223,0.85); padding-left: 18px;">   └─ 📁 公众号推文/</div>
+            </div>
+            <!-- 右侧：档案样本 -->
+            <div style="background: var(--paper-3); padding: 22px 24px; border-radius: 6px; box-shadow: var(--shadow-soft); border: 1px solid var(--line); font-family: var(--serif);">
+              <div style="color: var(--gold); font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; margin-bottom: 12px;">司马迁/档案.md · 节选</div>
+              <div style="font-size: 14px; color: var(--ink-soft); line-height: 1.85;">
+                <p style="margin: 0 0 10px;"><strong style="color: var(--ink);">## 1. 生平速写</strong></p>
+                <p style="margin: 0 0 6px;">| 姓名 | 司马迁（字子长） |</p>
+                <p style="margin: 0 0 6px;">| 生年 | 约公元前 145 年 |</p>
+                <p style="margin: 0 0 6px;">| 身份 | 史学家、太史令 |</p>
+                <p style="margin: 14px 0 8px;"><strong style="color: var(--ink);">## 关键人生节点</strong></p>
+                <p style="margin: 0 0 4px;">约前 126 年（20 岁）：<em style="color: var(--coral); font-style: normal;">南北大游历</em>——南游江淮、上会稽、探禹穴……</p>
+                <p style="margin: 0 0 4px;">前 99 年：<em style="color: var(--coral); font-style: normal;">李陵之祸</em> → 受宫刑</p>
+                <p style="margin: 14px 0 8px;"><strong style="color: var(--ink);">## 2026 人设包装</strong></p>
+                <p style="margin: 0; color: var(--gold); font-weight: 700;">"2000 年前的旅行博主"</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare">
+            <figure>
+              <img src="../03_素材/案例3_读书日/截图_演讲用/07_孙悟空首页_求职简历.png" alt="孙悟空求职简历">
+              <figcaption>孙悟空 · 2026 求职简历</figcaption>
+            </figure>
+            <figure>
+              <img src="../03_素材/案例3_读书日/截图_演讲用/08_司马迁首页_旅行博主.png" alt="司马迁旅行博主">
+              <figcaption>司马迁 · 2000 年前的旅行博主</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第三步 —</div>
+          <h4>真实生成 + AI 分身可聊天</h4>
+          <p>每个人物配资料、作品、金句、辟谣专区，然后用 PortfolioAI 真实生成样品站。<strong>你可以打开史铁生，跟他聊地坛、聊写作、聊生死。</strong></p>
+        </div>
+        <div>
+          <div class="compare">
+            <figure>
+              <img src="../03_素材/案例3_读书日/截图_演讲用/03_鲁迅对话_AI分身.png" alt="鲁迅 AI 分身对话">
+              <figcaption>鲁迅 AI 分身</figcaption>
+            </figure>
+            <figure>
+              <img src="../03_素材/案例3_读书日/截图_演讲用/04_史铁生对话_AI分身.png" alt="史铁生 AI 分身对话">
+              <figcaption>史铁生 AI 分身</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="output-banner">
+      <div>
+        <div class="output-tag">最后做出来</div>
+        <h3>6 个能点开聊天的个人站 + 一整套宣发</h3>
+        <p>从最初的"读书日发什么"，到 6 个作家站 + 小红书 13 图 + 推文 + 群话术，几乎都是 AI 帮我一段段往前推的。</p>
+        <a class="link-btn" href="https://portfolioai.pdf2app.cn/" target="_blank" rel="noreferrer">线上体验</a>
+      </div>
+      <img src="../03_素材/案例3_读书日/截图_演讲用/06_鲁迅首页_互联网嘴替.png" alt="鲁迅个人站">
+    </div>
+
+    <div class="closing-quote">
+      <div class="qt-tag">这一刻我意识到</div>
+      <p>以前一场运营活动，要自己想、自己找、自己写、自己排。<br>这一次，我做的事情更像是 <em>判断、选择、确认、发布</em>。</p>
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       CASE 04 · MBTI 发布
+       ============================================ -->
+  <section class="case-page bg-paper" id="case-4">
+
+    <div class="case-header">
+      <div class="case-tag">
+        Case 04 <span class="sep">/</span> 给整个运营活动 <span class="sep">/</span> 2 min
+      </div>
+      <h2>节日前 3 天我们决定做一件事，<br>3 天里搭出了一整套活动</h2>
+      <p class="case-sub">投票页 + 结果页 + 推文 + 8 个打样 app，五一节当天同步上。</p>
+    </div>
+
+    <div class="case-hero">
+      <img src="../03_素材/案例4_MBTI/截图_演讲用/投票页.png" alt="XBTI 创作大赛投票页">
+    </div>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-num">3 天</span>
+        <span class="stat-label">从想法到上线</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">17 个</span>
+        <span class="stat-label">用户参赛作品</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">242 票</span>
+        <span class="stat-label">真实投票</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h3>读书日的工艺被推到了真实产品发布里</h3>
+    </div>
+
+    <div class="prose-block">
+      <p>MBTI 模板要在五一前发。节日前 3 天的晚上，我们坐下来讨论怎么做活动。</p>
+      <p>完整的投票系统 + 积分 + 邀请码 + 奖励发放——开发链路太长，赶不上。</p>
+      <p>那要不要换个路径：<em>跳过开发那一套，先做一个能让用户参与起来的投票页，节日当天就能上。</em></p>
+    </div>
+
+    <div class="section-title">
+      <h3>3 天三件套并行</h3>
+    </div>
+
+    <div class="steps">
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 同步在做 —</div>
+          <h4>投票页 + 结果页</h4>
+          <p>不依赖完整后端，做成可以发出去的活动页。<strong>用户作品和投票数都能实时展示。</strong></p>
+        </div>
+        <div>
+          <div class="compare">
+            <figure>
+              <img src="../03_素材/案例4_MBTI/截图_演讲用/投票页 2.png" alt="投票页参赛作品">
+              <figcaption>投票页 · 17 个作品参赛</figcaption>
+            </figure>
+            <figure>
+              <img src="../03_素材/案例4_MBTI/截图_演讲用/结果页 1.png" alt="结果页 Top3">
+              <figcaption>结果页 · Top 3 获奖</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 同步在做 —</div>
+          <h4>8 个打样 app + 推文</h4>
+          <p>给每本书做一个 MBTI 测试 app——《哈利波特》《君主论》《亲密关系》《麻衣相法》……<em>推文也跟着出。</em></p>
+        </div>
+        <div>
+          <img src="../03_素材/案例4_MBTI/截图_演讲用/结果页 2.png" alt="结果页冠军作品">
+        </div>
+      </article>
+
+    </div>
+
+    <div class="output-banner">
+      <div>
+        <div class="output-tag">最后做出来</div>
+        <h3>XBTI 创作大赛 · 五一节同步发布</h3>
+        <p>17 个用户作品 / 242 票真实投票 / 8 个打样 app 上线，节日当天观众能直接玩。</p>
+        <a class="link-btn" href="https://voteforyourapp.pdf2app.cn/mbti" target="_blank" rel="noreferrer">投票页</a>
+      </div>
+      <img src="../03_素材/案例4_MBTI/截图_演讲用/投票页.png" alt="XBTI 创作大赛">
+    </div>
+
+    <div class="closing-quote">
+      <div class="qt-tag">这一刻我意识到</div>
+      <p>一场活动可以不用先搭完整系统，<br>先做一个 <em>能让用户参与起来</em> 的页面就上。</p>
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       CASE 05 · 每日 app 体验工作台
+       ============================================ -->
+  <section class="case-page bg-paper-2" id="case-5">
+
+    <div class="case-header">
+      <div class="case-tag">
+        Case 05 <span class="sep">/</span> 给团队用 <span class="sep">/</span> 3 min
+      </div>
+      <h2>每天体验官网新增的几十个 app，<br>我自己造了一个工具</h2>
+      <p class="case-sub">从 xlsx + 飞书群 + 电脑文件夹，到一个共同打开的网址。</p>
+    </div>
+
+    <div class="case-hero">
+      <img src="../03_素材/案例5_app体验工作台/截图_演讲用/dashboard 主页面.png" alt="app 体验工作台 dashboard">
+    </div>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-num">一晚上</span>
+        <span class="stat-label">周日跑通 MVP</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">7 天 114 条</span>
+        <span class="stat-label">历史数据一次性导入</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">2 个人</span>
+        <span class="stat-label">每天打开同一个地址干活</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h3>团队每天都在踩、却没人解的问题</h3>
+    </div>
+
+    <div class="prose-block">
+      <p>原来的流程其实挺笨——数据同学每天发一份 xlsx，我们俩在里面逐行标注、截图存电脑，再手写一份 RTF 总结发到飞书群。</p>
+      <p>东西散在四五个地方，xlsx 的列名隔几天就变一次，历史回看几乎不可能。</p>
+      <p>这事儿放以前，我会很本能地想找开发同学帮忙——但是<em>等不到</em>。</p>
+    </div>
+
+    <div class="section-title">
+      <h3>三步把它做出来</h3>
+    </div>
+
+    <div class="steps">
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第一步 —</div>
+          <h4>周日晚上跑通 MVP</h4>
+          <p>一晚上跟 CC 一起跑通——xlsx 上传、行内编辑、截图、自动总结、导出报告，<strong>整个流程一次到位</strong>。</p>
+        </div>
+        <div>
+          <img src="../03_素材/案例5_app体验工作台/截图_演讲用/上传数据-拖拽上传.png" alt="拖拽上传">
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第二步 —</div>
+          <h4>把卡点修掉</h4>
+          <p>第二天就用起来，发现快捷过滤不够顺手就加快捷过滤，列优先级要调就调，导出 xlsx 想自动嵌缩略图就嵌。</p>
+        </div>
+        <div>
+          <div class="compare">
+            <figure>
+              <img src="../03_素材/案例5_app体验工作台/截图_演讲用/行内编辑-展开表单.png" alt="行内编辑">
+              <figcaption>行内编辑</figcaption>
+            </figure>
+            <figure>
+              <img src="../03_素材/案例5_app体验工作台/截图_演讲用/每日总结-自动生成.png" alt="自动总结">
+              <figcaption>自动总结</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第三步 —</div>
+          <h4>上腾讯云（这一步翻过车）</h4>
+          <p>第一次部署，工作日志里写"已部署"，<em>其实根本没在服务器跑通——自己骗了自己一周</em>。第二次换 Docker，才真上线。</p>
+        </div>
+        <div>
+          <img src="../03_素材/案例5_app体验工作台/截图_演讲用/dashboard 主页面.png" alt="线上 dashboard">
+        </div>
+      </article>
+
+    </div>
+
+    <div class="output-banner">
+      <div>
+        <div class="output-tag">最后做出来</div>
+        <h3>App 体验工作台 · 团队两个人每天打开</h3>
+        <p>改个 UI，我在本地敲一行 deploy 脚本，自动推送、重启、上线。</p>
+        <a class="link-btn" href="#" onclick="return false;">现场打开 dashboard（mock 数据）</a>
+      </div>
+      <img src="../03_素材/案例5_app体验工作台/截图_演讲用/dashboard 主页面.png" alt="app 体验工作台">
+    </div>
+
+    <div class="closing-quote">
+      <div class="qt-tag">这一刻我意识到</div>
+      <p>以前遇到工作里这种问题，<br>我会很本能地想去找一个<em>开发同学帮忙</em>——提需求、排期、等空闲。</p>
+      <p>这一次，从想法到上线，<br><strong>我自己一个人走完了。</strong></p>
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       CASE 06 · 积分系统方案
+       ============================================ -->
+  <section class="case-page bg-paper" id="case-6">
+
+    <div class="case-header">
+      <div class="case-tag">
+        Case 06 <span class="sep">/</span> 反推产品 <span class="sep">/</span> 2.5 min
+      </div>
+      <h2>"应该交给产品经理的事"，<br>我自己推到了能讨论的程度</h2>
+      <p class="case-sub">平台没有积分入口，我把整套方案做成了可交互 PRD。</p>
+    </div>
+
+    <div class="case-hero">
+      <img src="../03_素材/案例6_积分系统/截图_演讲用/互动 prd.png" alt="v10 PRD 交互演示 · 左讲文档右点原型">
+    </div>
+
+    <div class="strip">
+      <div class="stat">
+        <span class="stat-num">v1 → v10</span>
+        <span class="stat-label">方案演进版本</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">2 个月</span>
+        <span class="stat-label">积分系统已上线使用</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">可交互 PRD</span>
+        <span class="stat-label">左边讲流程，右边点原型</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h3>问题已经不是"发什么内容更好"</h3>
+    </div>
+
+    <div class="prose-block">
+      <p>平台真的有人在用，也确实有生成和构建成本，但产品里还没有<strong>收费闭环</strong>。</p>
+      <p>用户想继续用，主要还是靠群里或微信里找我们。运营要解释规则、收款、记账、处理补偿——能跑，但很手动，也很难规模化。</p>
+      <p>如果是以前，我大概率会觉得：<em>这应该交给产品经理。</em></p>
+    </div>
+
+    <div class="section-title">
+      <h3>三步把它推出来</h3>
+    </div>
+
+    <div class="steps">
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第一步 —</div>
+          <h4>把材料都整理给 AI</h4>
+          <p>平台使用情况、成本压力、手动收费流程、用户可能卡住的地方、为什么要收费——<em>一并丢给 AI</em>。</p>
+        </div>
+        <div>
+          <!-- 关键词卡片：替代之前的破碎截图 -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px;">
+              <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.15em; color: var(--gold); margin-bottom: 6px;">材料 01</div>
+              <div style="font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--ink-soft);">平台使用情况 + 成本压力</div>
+            </div>
+            <div style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px;">
+              <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.15em; color: var(--gold); margin-bottom: 6px;">材料 02</div>
+              <div style="font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--ink-soft);">当前手动收费流程</div>
+            </div>
+            <div style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px;">
+              <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.15em; color: var(--gold); margin-bottom: 6px;">材料 03</div>
+              <div style="font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--ink-soft);">用户可能卡住的环节</div>
+            </div>
+            <div style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px;">
+              <div style="font-family: var(--sans); font-size: 11px; letter-spacing: 0.15em; color: var(--gold); margin-bottom: 6px;">材料 04</div>
+              <div style="font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--ink-soft);">为什么要收费 / 验证什么</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第二步 —</div>
+          <h4>一起把问题拆开</h4>
+          <p>把"收费"这个模糊问题拆成<em>具体可决策的小问题</em>，一个一个拍。</p>
+        </div>
+        <div>
+          <!-- 问题列表：替代之前的破碎截图 -->
+          <div style="background: var(--ink); color: var(--paper); border-radius: 6px; padding: 24px 28px; font-family: var(--serif); box-shadow: var(--shadow-soft);">
+            <div style="color: var(--gold); font-family: var(--sans); font-size: 12px; letter-spacing: 0.2em; margin-bottom: 14px;">待拆问题清单</div>
+            <ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 2; color: rgba(245,237,223,0.92);">
+              <li>订阅制 vs 按次付费 vs 积分制？</li>
+              <li>用户什么时候看到余额、什么时候提示消耗？</li>
+              <li>失败的扣费要不要回滚？</li>
+              <li>积分不够时产品里怎么拦截，不靠私聊？</li>
+              <li>运营后台要能看到什么、改什么？</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-item">
+        <div class="step-meta">
+          <div class="step-num">— 第三步 —</div>
+          <h4>v1 → v10 一直迭代到上线</h4>
+          <p>v1 先做完整蓝图，发现开发量太重 → 后退到手动验证 → 再推到前台、后台、支付、定价引擎。<em>v10 现在已经上线在用了。</em></p>
+        </div>
+        <div>
+          <div class="compare">
+            <figure>
+              <img src="../03_素材/案例6_积分系统/截图_演讲用/现在官网状态.png" alt="积分余额与使用记录">
+              <figcaption>积分页 · 余额 + 使用记录</figcaption>
+            </figure>
+            <figure>
+              <img src="../03_素材/案例6_积分系统/截图_演讲用/现在官网状态 2.png" alt="积分充值弹窗">
+              <figcaption>充值弹窗 · 中杯 / 大杯 / 超大杯</figcaption>
+            </figure>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="output-banner">
+      <div>
+        <div class="output-tag">最后做出来</div>
+        <h3>v10 可交互 PRD · 左讲文档 · 右点原型</h3>
+        <p>不是一份纯文字需求文档，左边讲流程和需求，右边可以联动看原型——能直接被产品和技术拿去讨论。</p>
+        <a class="link-btn" href="../03_素材/案例6_积分系统/收费计划/定价方案 v7/S1_用户积分前台/原型图设计/v10_PRD交互演示_分享会脱敏版.html" target="_blank" rel="noreferrer">打开 v10 PRD 演示</a>
+      </div>
+      <img src="../03_素材/案例6_积分系统/截图_演讲用/现在官网状态.png" alt="积分系统 · 现在已经在产品里">
+    </div>
+
+    <div class="closing-quote">
+      <div class="qt-tag">这一刻我意识到</div>
+      <p>运营不是只能等产品给工具。<br>借 AI，我可以先把一个模糊的问题，<br><em>从 0 推到 1，推成一个具体的产品方案。</em></p>
+    </div>
+
+  </section>
+
+  <!-- ============================================
+       CLOSING · 对比 + 还能做的工作
+       ============================================ -->
+  <section class="case-page bg-paper-2" id="closing">
+
+    <div class="case-header">
+      <div class="case-tag">
+        Closing <span class="sep">/</span> 2 min
+      </div>
+      <h2>4 个月，6 件事，<br>vibe 运营和以前不太一样的地方</h2>
+      <p class="case-sub">用刚刚讲过的案例做证据，对比这 5 件事的变化。</p>
+    </div>
+
+    <!-- 对比表 -->
+    <div style="max-width: 1100px; margin: 0 auto 56px;">
+      <table style="width: 100%; border-collapse: collapse; font-family: var(--serif); background: var(--paper-2); border: 1px solid var(--line); border-radius: 6px; overflow: hidden;">
+        <thead>
+          <tr style="background: var(--ink); color: var(--paper);">
+            <th style="padding: 18px 20px; text-align: left; font-weight: 700; font-size: 15px;">维度</th>
+            <th style="padding: 18px 20px; text-align: left; font-weight: 700; font-size: 15px;">以前的运营</th>
+            <th style="padding: 18px 20px; text-align: left; font-weight: 700; font-size: 15px; color: var(--gold);">AI + vibe 运营（今天讲的）</th>
+          </tr>
+        </thead>
+        <tbody style="font-size: 16px; line-height: 1.6;">
+          <tr style="border-bottom: 1px solid var(--line);">
+            <td style="padding: 18px 20px; font-weight: 700;">内容生产</td>
+            <td style="padding: 18px 20px; color: var(--ink-soft);">手写文案、多人对稿、改稿多轮</td>
+            <td style="padding: 18px 20px;">AI 起草 + 我微调（MBTI 案例）</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--line); background: rgba(184,134,11,0.04);">
+            <td style="padding: 18px 20px; font-weight: 700;">用户体验</td>
+            <td style="padding: 18px 20px; color: var(--ink-soft);">写一份说明文档发群里</td>
+            <td style="padding: 18px 20px;">把第一步做成可玩的 H5（魔法森林）</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--line);">
+            <td style="padding: 18px 20px; font-weight: 700;">活动 / 物料</td>
+            <td style="padding: 18px 20px; color: var(--ink-soft);">找设计、找开发、等排期</td>
+            <td style="padding: 18px 20px;">一个人扛完整套发布（读书日 + MBTI）</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--line); background: rgba(184,134,11,0.04);">
+            <td style="padding: 18px 20px; font-weight: 700;">工具 / 系统</td>
+            <td style="padding: 18px 20px; color: var(--ink-soft);">找开发提需求、等空闲</td>
+            <td style="padding: 18px 20px;">自己 vibe coding 出来（app 工作台）</td>
+          </tr>
+          <tr>
+            <td style="padding: 18px 20px; font-weight: 700;">跟产品的关系</td>
+            <td style="padding: 18px 20px; color: var(--ink-soft);">提需求，等开发</td>
+            <td style="padding: 18px 20px;">自己设计方案，反推产品（积分系统）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="closing-quote">
+      <div class="qt-tag">最后</div>
+      <p>4 个月前，我对 vibe coding 一知半解。<br>4 个月后，<em>vibe 出来的东西成了我运营的一部分。</em></p>
+    </div>
+
+  </section>
+
+</body>
+</html>
